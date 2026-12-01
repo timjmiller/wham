@@ -33,8 +33,9 @@ initial_input_no_asap_fn <- function(input, basic_info){
 		if(!is.numeric(basic_info$fracyr_seasons)) stop("basic_info$fracyr_seasons has been specified, but it is not numeric.")
 		if(length(basic_info$fracyr_seasons) != data$n_seasons) stop("length of basic_info$fracyr_seasons not equal to n_seasons.")
 		data$fracyr_seasons <- basic_info$fracyr_seasons
-		if(length(basic_info$fracyr_seasons) != 1) input$log$misc <- c(input$log$misc, "basic_info$fracyr_seasons implies more than one season. Ensure that 
-			input$data$fracyr_SSB, input$data$spawn_seasons, input$data$fracyr_indices, input$data$index_seasons, are specified apropriately. \n ")
+		if(length(basic_info$fracyr_seasons) != 1) input$log$misc <- c(input$log$misc, 
+			paste0("basic_info$fracyr_seasons implies more than one season. Values provided by basic_info$fracyr_SSB (on annual scale) and basic_info$spawn_seasons will be \n",
+				"\tchanged for consistency. \n "))
 	}
 
 	data$spawn_seasons <- rep(1,data$n_stocks)
@@ -62,6 +63,18 @@ initial_input_no_asap_fn <- function(input, basic_info){
 			stop("basic_info$fracyr_SSB has been specified, but it's not a matrix or its dimensions are incorrect")	
 		} 
 		data$fracyr_SSB[] <- basic_info$fracyr_SSB
+	}
+	if(input$data$n_seasons > 1) {
+		int_starts <- cumsum(c(0,input$data$fracyr_seasons))
+		for(i in 1:NCOL(data$fracyr_SSB)) {
+			ind <- integer()
+			for(y in 1:NROW(data$fracyr_SSB)) {
+				ind[y] <- max(which(int_starts <= data$fracyr_SSB[y,i]))
+				data$spawn_seasons[i] <- ind[y]
+				data$fracyr_SSB[y,i] <- data$fracyr_SSB[y,i] - int_starts[ind[y]] 
+			}
+			if(any(ind != data$spawn_seasons[i])) stop("input$data$fracyr_SSB for some years indicates a different season that input$data$spawn_seasons")
+		}
 	}
 	data$mature <- array(NA, dim = c(data$n_stocks,data$n_years_model, data$n_ages))
 	for(i in 1:data$n_stocks) data$mature[i,,] <- t(matrix(1/(1 + exp(-1*(1:data$n_ages - data$n_ages/2))), data$n_ages, length(input$years)))

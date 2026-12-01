@@ -1846,8 +1846,8 @@ plot.SSB.AA <- function(mod, ages, ages.lab, plot.colors, prop=FALSE, stock = 1)
 	years<-  mod$years
   years_full <-  mod$years_full
 	n.yrs <- length(years_full)
-  ssbfrac <- dat$fracyr_SSB
   ssb.aa <- mod$rep$NAA_spawn[stock,,] * mod$rep$waa_ssb[stock,,] * mod$rep$mature_all[stock,,]/1000
+  #ssbfrac <- dat$fracyr_SSB
 	#ssb.aa <- (mod$rep$NAA * exp(-ssbfrac * (mod$rep$FAA_tot + mod$rep$MAA)) * dat$waa[dat$waa_pointer_ssb,,] * dat$mature)/1000
 	ssb.max <- max(apply(ssb.aa,1,sum))
 
@@ -2611,49 +2611,50 @@ get_YPR_fleets <- function(FAA,M, waacatch, at.age = FALSE)
   else return(apply(YPR,1,sum)) #by fleet
 }
 
-get_SPR_BRPS_fn <- function(mod, spr_yrs_waassb,spr_yrs_mat,spr_yrs_M, spr_yrs_L,spr_yrs_move,spr_yrs_waacatch,spr_yrs_sel, percent){
-  dat <- mod$env$data
-  if(missing(percent)) percent <- dat$percentSPR
-  if(missing(spr_yrs_sel)) spr_yrs_sel <- dat$avg_years_ind_static_sel[2:(dat$avg_years_ind_static_sel[1,1]+1),1]+1 #c++
-  if(missing(spr_yrs_waacatch)) spr_yrs_waacatch <- dat$avg_years_ind_static_waacatch[2:(dat$avg_years_ind_static_waacatch[1,1]+1),1] + 1 #c++
-  if(missing(spr_yrs_waassb)) spr_yrs_waassb <- dat$avg_years_ind_static_waassb[1,1,2:(dat$avg_years_ind_static_waassb[1,1,1]+1)]+1 #c++
-  if(missing(spr_yrs_M)) spr_yrs_M <- dat$avg_years_ind_static_M[1,1,2:(dat$avg_years_ind_static_M[1,1,1]+1)]+1 #c++
-  if(missing(spr_yrs_move)) spr_yrs_move <- dat$avg_years_ind_static_move[1,1,2:(dat$avg_years_ind_static_move[1,1,1]+1)]+1 #c++
-  if(missing(spr_yrs_L)) spr_yrs_L <- dat$avg_years_ind_static_L[2:(dat$avg_years_ind_static_L[1,1]+1),1]+1 #c++
-  if(missing(spr_yrs_mat)) spr_yrs_mat <- dat$avg_years_ind_static_mat[1,1,2:(dat$avg_years_ind_static_mat[1,1]+1)]+1 #c++
-  R_yrs <- dat$XSPR_R_avg_yrs+1
-  R_type <- dat$XSPR_R_opt
-  if(R_type %in% c(1,3)) Rxspr <- mean(mod$rep$NAA[R_yrs,1])
-  else Rxspr <- mean(mod$rep$pred_NAA[R_yrs,1])
-  n_ages<- dat$n_ages
-  years <- mod$years
-  n_years <- length(years)
-  n_fleets <- dat$n_fleets
+# get_SPR_BRPS_fn <- function(mod, spr_yrs_waassb,spr_yrs_mat,spr_yrs_M, spr_yrs_L,spr_yrs_move,spr_yrs_waacatch,spr_yrs_sel, percent){
+#   dat <- mod$env$data
+#   if(missing(percent)) percent <- dat$percentSPR
+#   if(missing(spr_yrs_sel)) spr_yrs_sel <- dat$avg_years_ind_static_sel[2:(dat$avg_years_ind_static_sel[1,1]+1),1]+1 #c++
+#   if(missing(spr_yrs_waacatch)) spr_yrs_waacatch <- dat$avg_years_ind_static_waacatch[2:(dat$avg_years_ind_static_waacatch[1,1]+1),1] + 1 #c++
+#   if(missing(spr_yrs_waassb)) spr_yrs_waassb <- dat$avg_years_ind_static_waassb[1,1,2:(dat$avg_years_ind_static_waassb[1,1,1]+1)]+1 #c++
+#   if(missing(spr_yrs_M)) spr_yrs_M <- dat$avg_years_ind_static_M[1,1,2:(dat$avg_years_ind_static_M[1,1,1]+1)]+1 #c++
+#   if(missing(spr_yrs_move)) spr_yrs_move <- dat$avg_years_ind_static_move[1,1,2:(dat$avg_years_ind_static_move[1,1,1]+1)]+1 #c++
+#   if(missing(spr_yrs_L)) spr_yrs_L <- dat$avg_years_ind_static_L[2:(dat$avg_years_ind_static_L[1,1]+1),1]+1 #c++
+#   if(missing(spr_yrs_mat)) spr_yrs_mat <- dat$avg_years_ind_static_mat[1,1,2:(dat$avg_years_ind_static_mat[1,1]+1)]+1 #c++
+#   R_yrs <- dat$XSPR_R_avg_yrs+1
+#   R_type <- dat$XSPR_R_opt
+#   if(R_type %in% c(1,3)) Rxspr <- mean(mod$rep$NAA[R_yrs,1])
+#   else Rxspr <- mean(mod$rep$pred_NAA[R_yrs,1])
+#   n_ages<- dat$n_ages
+#   years <- mod$years
+#   n_years <- length(years)
+#   n_fleets <- dat$n_fleets
 
-  mat.age <- apply(dat$mature[1,,][spr_yrs_mat,,drop = FALSE],2,mean)
-  ssb.waa <- apply(dat$waa[dat$waa_pointer_ssb[1],,][spr_yrs_waassb,,drop = FALSE],2,mean)
-  catch.waa <- apply(dat$waa[dat$waa_pointer_fleets,spr_yrs_waacatch,,drop = FALSE],c(1,3),mean)
-  M.age <- apply(mod$rep$MAA[1,1,,][spr_yrs_M,,drop = FALSE],2,mean)
-  FAA <- apply(mod$rep$FAA[,spr_yrs_sel,,drop=FALSE], c(1,3), mean) #mean FAA by fleet
-  FAAtot <- apply(FAA,2,sum) #sum across fleet averages 
-  seltot <- FAAtot/max(FAAtot)
-  selAA <- FAA/max(FAAtot) 
-  spawn.time <- mean(dat$fracyr_SSB[spr_yrs_waassb])
-  spr0 <- get_SPR(F=0, M=M.age, sel=seltot, mat=mat.age, waassb=ssb.waa, fracyrssb = spawn.time)
-  F.start <- 0.11  # starting guess for optimization routine to find F_SPR%
-  spr.f <- function(F.start) {
-    spr <- get_SPR(F=F.start, M=M.age, sel=seltot, mat=mat.age, waassb=ssb.waa, fracyrssb = spawn.time)
-    abs(100*spr/spr0 - percent)
-  }
-  opt <- suppressWarnings(stats::nlminb(start=F.start, objective=spr.f, lower=0, upper=10))
-  Fxspr <- opt$par
-  spr_Fxspr <- get_SPR(Fxspr, M=M.age, sel=seltot, mat=mat.age, waassb=ssb.waa, fracyrssb = spawn.time)
-  FAA_xspr <- Fxspr * selAA
-  ypr_Fxspr <- get_YPR_fleets(FAA = FAA_xspr, M=M.age, waacatch= catch.waa)
-  Y_Fxspr <- Rxspr * ypr_Fxspr
-  SSB_Fxspr <- Rxspr*spr_Fxspr
-  return(list(Fxspr = Fxspr, FAA_xspr = FAA_xspr, SSB_Fxspr = SSB_Fxspr, Y_Fxspr = Y_Fxspr, spr_Fxspr = spr_Fxspr, Rxspr = Rxspr))
-}
+#   mat.age <- apply(dat$mature[1,,][spr_yrs_mat,,drop = FALSE],2,mean)
+#   ssb.waa <- apply(dat$waa[dat$waa_pointer_ssb[1],,][spr_yrs_waassb,,drop = FALSE],2,mean)
+#   catch.waa <- apply(dat$waa[dat$waa_pointer_fleets,spr_yrs_waacatch,,drop = FALSE],c(1,3),mean)
+#   M.age <- apply(mod$rep$MAA[1,1,,][spr_yrs_M,,drop = FALSE],2,mean)
+#   FAA <- apply(mod$rep$FAA[,spr_yrs_sel,,drop=FALSE], c(1,3), mean) #mean FAA by fleet
+#   FAAtot <- apply(FAA,2,sum) #sum across fleet averages 
+#   seltot <- FAAtot/max(FAAtot)
+#   selAA <- FAA/max(FAAtot) 
+#   #not right if more than 1 season
+#   # spawn.time <- mean(dat$fracyr_SSB[spr_yrs_waassb])
+#   spr0 <- get_SPR(F=0, M=M.age, sel=seltot, mat=mat.age, waassb=ssb.waa, fracyrssb = spawn.time)
+#   F.start <- 0.11  # starting guess for optimization routine to find F_SPR%
+#   spr.f <- function(F.start) {
+#     spr <- get_SPR(F=F.start, M=M.age, sel=seltot, mat=mat.age, waassb=ssb.waa, fracyrssb = spawn.time)
+#     abs(100*spr/spr0 - percent)
+#   }
+#   opt <- suppressWarnings(stats::nlminb(start=F.start, objective=spr.f, lower=0, upper=10))
+#   Fxspr <- opt$par
+#   spr_Fxspr <- get_SPR(Fxspr, M=M.age, sel=seltot, mat=mat.age, waassb=ssb.waa, fracyrssb = spawn.time)
+#   FAA_xspr <- Fxspr * selAA
+#   ypr_Fxspr <- get_YPR_fleets(FAA = FAA_xspr, M=M.age, waacatch= catch.waa)
+#   Y_Fxspr <- Rxspr * ypr_Fxspr
+#   SSB_Fxspr <- Rxspr*spr_Fxspr
+#   return(list(Fxspr = Fxspr, FAA_xspr = FAA_xspr, SSB_Fxspr = SSB_Fxspr, Y_Fxspr = Y_Fxspr, spr_Fxspr = spr_Fxspr, Rxspr = Rxspr))
+# }
 
 #y <- get_SPR_BRPS_fn(x)
 

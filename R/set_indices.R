@@ -89,10 +89,12 @@ set_indices <- function(input, index_info=NULL) {
         data$index_regions[k] <- i #each asap file is a separate region
 		  	data$units_indices[k] <- asap3[[i]]$survey_index_units[j]
 		  	tmp <- (asap3[[i]]$survey_month[j]-1)/12 #make sure that this is right
-				int_starts <- cumsum(c(0,data$fracyr_seasons))
-		  	ind <- max(which(int_starts <= tmp))
-		  	data$index_seasons[k] <- ind
-		  	data$fracyr_indices[,k] <- tmp - int_starts[ind]
+				# int_starts <- cumsum(c(0,data$fracyr_seasons))
+		  	# ind <- max(which(int_starts <= tmp))
+		  	# data$index_seasons[k] <- ind
+		  	# data$fracyr_indices[,k] <- tmp - int_starts[ind]
+		  	data$index_seasons[k] <- 1
+		  	data$fracyr_indices[,k] <- tmp
 				data$agg_indices[,k] <- asap3[[i]]$IAA_mats[[j]][,2]
 	    	for(y in 1:data$n_years_model) if(asap3[[i]]$IAA_mats[[j]][y,2] < 1e-15) data$use_indices[y,k] <- 0
 	  		data$agg_index_sigma[,k] <- asap3[[i]]$IAA_mats[[j]][,3]
@@ -147,6 +149,7 @@ set_indices <- function(input, index_info=NULL) {
 	  	}
 	  }
 	}
+
   for(name in c("units_indices", "units_index_paa")){
 	  if(!is.null(index_info[[name]])){
 	    if(length(index_info[[name]]) != data$n_indices){
@@ -172,6 +175,21 @@ set_indices <- function(input, index_info=NULL) {
 	  	}
 	  }
 	}
+	if(input$data$n_seasons > 1) {
+		input$log$indices <- c(input$log$indices, 
+			"Because there is more than one season, values provided by info$fracyr_indices (on annual scale) and info$index_seasons will be changed for consistency. \n ")
+		int_starts <- cumsum(c(0,input$data$fracyr_seasons))
+		for(i in 1:NCOL(data$fracyr_indices)) {
+			ind <- integer()
+			for(y in 1:NROW(data$fracyr_indices)) {
+				ind[y] <- max(which(int_starts <= data$fracyr_indices[y,i]))
+				data$index_seasons[i] <- ind[y]
+				data$fracyr_indices[y,i] <- data$fracyr_indices[y,i] - int_starts[ind[y]] 
+			}
+			if(any(ind != data$index_seasons[i])) stop("input$data$fracyr_indices for some years indicates a different season that input$data$index_seasons")
+		}
+	}
+
   if(!is.null(index_info$selblock_pointer_indices)){
   	data$selblock_pointer_indices <- index_info$selblock_pointer_indices
   } else {
@@ -250,6 +268,7 @@ set_indices <- function(input, index_info=NULL) {
   	input$log$indices,
     "-------------------------------------------------------------------------------------------------------------------------------------",
   "\n\n")
+		print(input$log$indices)
 
   if(is.null(input$by_pwi)) message(unlist(input$log$indices, recursive=T))
  return(input)
