@@ -1,6 +1,6 @@
 # Changelog
 
-## wham 2.1.0.9014 (2026-11-25)
+## wham 2.1.0.9015 (2026-12-01)
 
 #### Minor improvements
 
@@ -25,6 +25,9 @@
 
 #### Bug fixes
 
+- (2.1.0.9015) fix bug in timing of spawning and indices when there are
+  multiple seasons and ASAP dat files are not used.
+  [3c486ba](https://github.com/timjmiller/wham/commit/3c486bad95a25ff7e7c5a7296fa9add52abf8bda)
 - (2.1.0.9014) fix bug in years to use in averaging M for static BRPs,
   bug in allometric M parameter b random effects configuration and
   documentation of intial NAA modeling options.

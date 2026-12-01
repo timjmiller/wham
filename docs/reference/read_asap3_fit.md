@@ -114,7 +114,7 @@ rds_files <- paste0(c("RDAT", "DAT", "STD", "COR", "PAR"),".RDS")
 asap_files_rds <- lapply(file.path(path_to_extdata, "BASE_3", rds_files), readRDS)
 write.dir <- file.path(tempdir(check=TRUE))
 dir.create(write.dir)
-#> Warning: 'C:\Users\TIMOTH~1.MIL\AppData\Local\Temp\RtmpyUc3Fp' already exists
+#> Warning: 'C:\Users\TIMOTH~1.MIL\AppData\Local\Temp\RtmpkrQqb5' already exists
 dput(asap_files_rds[[1]], file.path(write.dir, "BASE_3.RDAT"))
 writeLines(asap_files_rds[[2]], file.path(write.dir, "BASE_3.DAT"))
 writeLines(asap_files_rds[[3]], file.path(write.dir, "BASE_3.STD"))
@@ -2424,6 +2424,6 @@ res <- compare_wham_models(list(base=base, m1=m1), fdir = tempdir(check=TRUE))
 #> Making HTML document.
 #> Opening HTML document in your default web-browser.
 #> HTML document is 
-#> C:\Users\TIMOTH~1.MIL\AppData\Local\Temp\RtmpyUc3Fp/compare_png/compare_model_figs.html
+#> C:\Users\TIMOTH~1.MIL\AppData\Local\Temp\RtmpkrQqb5/compare_png/compare_model_figs.html
 # }
 ```
