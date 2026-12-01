@@ -28,6 +28,8 @@ jobs:
           install-quarto: false
 
       - name: Test coverage
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
         run: |
           covr::codecov(
             quiet = FALSE,
@@ -36,10 +38,10 @@ jobs:
           )
         shell: Rscript {0}
 
-      - name: Upload coverage reports to Codecov
-        uses: codecov/codecov-action@v7  # Ensure you are using a modern version
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
+      # - name: Upload coverage reports to Codecov
+      #   uses: codecov/codecov-action@v7  # Ensure you are using a modern version
+      #   with:
+      #     token: ${{ secrets.CODECOV_TOKEN }}
           
       - name: Show testthat output
         if: always()
