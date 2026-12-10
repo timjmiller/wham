@@ -1408,7 +1408,7 @@ plot.age.comp.resids <- function(mod, type = "catch", ages, ages.lab, scale.catc
   years <- mod$years
   nyrs <- length(years)
   if(type == "catch"){
-    pred <- rep$pred_catch_paa
+    pred <- mod$rep$pred_catch_paa
     n_series <- dat$n_fleets
     model <- dat$catch_model
     obs <- dat$catch_paa
@@ -1419,7 +1419,7 @@ plot.age.comp.resids <- function(mod, type = "catch", ages, ages.lab, scale.catc
 
   }
   if(type == "index"){
-    pred <- rep$pred_index_paa
+    pred <- mod$rep$pred_index_paa
     n_series <- dat$n_indices
     model <- dat$index_model
     obs <- dat$index_paa
@@ -2229,7 +2229,7 @@ plot.age.comp.bubbles <- function(mod, type = "catch", ages, ages.lab, bubble.co
   if(missing(ages.lab)) ages.lab <- mod$ages.lab
   n_ages <- length(ages)
   if(type == "catch"){
-    pred <- rep$pred_catch_paa
+    pred <- mod$rep$pred_catch_paa
     n_series <- dat$n_fleets
     model <- dat$catch_model
     obs <- dat$catch_paa
@@ -2238,7 +2238,7 @@ plot.age.comp.bubbles <- function(mod, type = "catch", ages, ages.lab, bubble.co
     series_regions <- dat$fleet_regions
   }
   if(type == "index"){
-    pred <- rep$pred_index_paa
+    pred <- mod$rep$pred_index_paa
     n_series <- dat$n_indices
     model <- dat$index_model
     obs <- dat$index_paa
