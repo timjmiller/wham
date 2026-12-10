@@ -20,7 +20,6 @@ reduce_input <- function(input,years_peeled, retro = TRUE){
 	n_years <- length(years)
 	new$years <- new$years_full <- years
 
-
 	data$n_years_model <- n_years
 	data$years_use <- data$years_use[ind]
 	data$XSPR_R_avg_yrs <- data$XSPR_R_avg_yrs[which(data$XSPR_R_avg_yrs %in% (ind-1))]
@@ -183,12 +182,11 @@ reduce_input <- function(input,years_peeled, retro = TRUE){
 		  	n_cv_re[i] <- n_cv_re[i] + sum(obs_pos[[i]][,j] == 0)
  	   	}
 		}
+	  cv_re <- list(fleet = rep(0,n_cv_re[1]), index = rep(0,n_cv_re[2]))
+	  par[c("catch_cv_re", "index_cv_re")] <- cv_re[lnms]
+	  data[c("catch_cv_use_re", "index_cv_use_re")] <- use_cv_re[lnms]
+	  map[c("catch_cv_repars","index_cv_repars")] <- lapply(cv_repars_map[lnms], factor)
 	}
-  cv_re <- list(fleet = rep(0,n_cv_re[1]), index = rep(0,n_cv_re[2]))
-  par[c("catch_cv_re", "index_cv_re")] <- cv_re[lnms]
-  data[c("catch_cv_use_re", "index_cv_use_re")] <- use_cv_re[lnms]
-  map[c("catch_cv_repars","index_cv_repars")] <- lapply(cv_repars_map[lnms], factor)
-
 
 	if(!is.null(map$q_re)) {
 		tmp <- par$q_re
