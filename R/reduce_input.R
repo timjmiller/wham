@@ -167,7 +167,7 @@ reduce_input <- function(input,years_peeled, retro = TRUE){
 	data$index_effort <- data$index_effort[ind,,drop = FALSE]
 
   use_cv_re <- list(fleet = data$catch_cv_use_re, index = data$index_cv_use_re)
-  if(any(unlist(use_cv_re_old))){
+  if(any(unlist(use_cv_re))){
   	n <- c(data$n_fleets, data$n_indices)
 	  cv_repars_map <- list(fleet = matrix(map$catch_cv_repars,n[1],3), index = matrix(map$index_cv_repars,n[2],3))
 	  agg_obs_model <- list(fleet = data$catch_model, index = data$index_model)
@@ -176,11 +176,11 @@ reduce_input <- function(input,years_peeled, retro = TRUE){
   	cv_re <- list(fleet = par$catch_cv_re, index = par$index_cv_re)
     #if no missing CVs, then don't estimate cv model.
     for(i in c("fleet", "index")) for(j in n[i]) {
-    	if(!(sum(obs_pos[[i]][,j] == 0) & agg_obs_model[[i]][j] %in% 6:13)) {
+    	if(use_cv_re[[i]][j] && !(sum(obs_pos[[i]][,j] == 0) && agg_obs_model[[i]][j] %in% 6:13)) {
 		  	use_cv_re[[i]][j] <- 0
    			cv_repars_map[[i]][j,] <- NA 
    		} else{ 
- 	   		n_cv_re[i] <- n_cv_re[i] + sum(obs_pos[[i]][,j] == 0)
+		  	n_cv_re[i] <- n_cv_re[i] + sum(obs_pos[[i]][,j] == 0)
  	   	}
 		}
 	}
