@@ -326,8 +326,8 @@ array<Type> get_annual_agg_obs_pars(vector<int> agg_obs_model, matrix<Type> pred
     13: delta-gengamma
 */
 
-  int n_y = pred.rows();
-  int n_series = pred.cols();
+  int n_y = obs_cv.rows();
+  int n_series = obs_cv.cols();
   array<Type> annual_nll_pars(n_series,n_y,4);
   annual_nll_pars.setZero();
 
@@ -651,7 +651,7 @@ vector<Type> get_nll_cv_re(vector<int> cv_use_re, matrix<Type> cvs, matrix<Type>
 
 template <class Type>
 matrix<Type> get_log_pred(matrix<Type> pred, array<Type> annual_nll_pars, vector<int> obs_model){
-  int n_y = pred.rows();
+  int n_y = annual_nll_pars.dim(1);
   int n_series = pred.cols();
   matrix<Type> log_pred(n_y,n_series);
   log_pred.setZero();
