@@ -92,33 +92,33 @@ plot_wham_output <- function(mod, dir.main = getwd(), out.type = 'html', res = 7
   if(out.type == 'pdf'){
     # PDF input_data -----------------
     grDevices::cairo_pdf(filename=file.path(dir.main,"input_data.pdf"), family = fontfam, height = 10, width = 10, onefile = TRUE)
-    if(mod$env$data$n_fleets > 1) plot.catch.by.fleet(mod)
-    for(i in 1:mod$env$data$n_fleets) plot.age.comp.bubbles(mod, type = "catch", i=i)
+    if(mod$input$data$n_fleets > 1) plot.catch.by.fleet(mod)
+    for(i in 1:mod$input$data$n_fleets) plot.age.comp.bubbles(mod, type = "catch", i=i)
     plot.scaled.index.input(mod)
-    for(i in 1:mod$env$data$n_indices) plot.age.comp.bubbles(mod, type = "index", i=i)
-    for(i in 1:mod$env$data$n_stocks) plot.waa(mod,"ssb", ind = i)
+    for(i in 1:mod$input$data$n_indices) plot.age.comp.bubbles(mod, type = "index", i=i)
+    for(i in 1:mod$input$data$n_stocks) plot.waa(mod,"ssb", ind = i)
     #plot.waa(mod,"jan1")
     #plot.waa(mod,"totcatch")
-    for(i in 1:mod$env$data$n_fleets) plot.waa(mod,"fleets", ind=i)
-    for(i in 1:mod$env$data$n_indices) plot.waa(mod,"indices", ind=i)
-    for(i in 1:mod$env$data$n_stocks) plot.maturity(mod, stock = i)
+    for(i in 1:mod$input$data$n_fleets) plot.waa(mod,"fleets", ind=i)
+    for(i in 1:mod$input$data$n_indices) plot.waa(mod,"indices", ind=i)
+    for(i in 1:mod$input$data$n_stocks) plot.maturity(mod, stock = i)
     grDevices::dev.off()
 
     # PDF diagnostics -----------------
     grDevices::cairo_pdf(filename=file.path(dir.main,"diagnostics.pdf"), family = fontfam, height = 10, width = 10, onefile = TRUE)
     fit.summary.text.plot.fn(mod)
     plot.ll.table.fn(mod)
-    for(i in 1:mod$env$data$n_fleets){
+    for(i in 1:mod$input$data$n_fleets){
       plot.agg.obs.4.panel(mod, type = "catch", use.i = i)
       plot.age.comp(mod, type = "catch", use.i = i)
       plot.age.comp.resids(mod, type = "catch", use.i = i)
     }
-    for(i in 1:mod$env$data$n_indices){
+    for(i in 1:mod$input$data$n_indices){
       plot.agg.obs.4.panel(mod, type = "index", use.i = i)
       plot.age.comp(mod, type = "index", use.i = i)
       plot.age.comp.resids(mod, type = "index", use.i = i)
     }
-    if(!all(mod$env$data$Ecov_model == 0) & mod$is_sdrep) plot.ecov.diagnostic(mod)
+    if(!all(mod$input$data$Ecov_model == 0) & mod$is_sdrep) plot.ecov.diagnostic(mod)
     plot.NAA.4.panel(mod)
     if(!is.null(mod$osa)) {
       plot.age.comp.resids(mod, type = "catch", osa = TRUE)
@@ -131,31 +131,31 @@ plot_wham_output <- function(mod, dir.main = getwd(), out.type = 'html', res = 7
 
     # PDF results -----------------
     grDevices::cairo_pdf(filename=file.path(dir.main,"results.pdf"), family = fontfam, height = 10, width = 10, onefile = TRUE)
-    for(i in 1:mod$env$data$n_fleets) plot.sel.blocks(mod, ages.lab = mod$ages.lab, use.i=i, indices = FALSE)
-    for(i in 1:mod$env$data$n_indices) plot.sel.blocks(mod, ages.lab = mod$ages.lab, use.i=i, indices = TRUE)
+    for(i in 1:mod$input$data$n_fleets) plot.sel.blocks(mod, ages.lab = mod$ages.lab, use.i=i, indices = FALSE)
+    for(i in 1:mod$input$data$n_indices) plot.sel.blocks(mod, ages.lab = mod$ages.lab, use.i=i, indices = TRUE)
     if(mod$is_sdrep) plot.SSB.F.trend(mod)
-    for(i in 1:mod$env$data$n_stocks) {
+    for(i in 1:mod$input$data$n_stocks) {
       plot.SSB.AA(mod, prop=FALSE, stock = i)
       plot.SSB.AA(mod, prop=TRUE, stock = i)
-      for(r in 1:mod$env$data$n_regions) {
+      for(r in 1:mod$input$data$n_regions) {
         plot.NAA(mod, prop=FALSE, stock = i, region = r)
         plot.NAA(mod, prop=TRUE, stock = i, region = r)
       }
     }
     if(mod$is_sdrep){
-      for(i in 1:mod$env$data$n_stocks) {
-        if(mod$env$data$recruit_model[i] %in% (3:4)) {
+      for(i in 1:mod$input$data$n_stocks) {
+        if(mod$input$data$recruit_model[i] %in% (3:4)) {
           plot.SR.pred.line(mod, stock = i)
         }
         plot.recr.ssb.yr(mod, loglog=FALSE, stock = i)
         plot.recr.ssb.yr(mod, loglog=TRUE, stock = i)
         plot.SARC.R.SSB(mod, stock = i)
       }
-      if(mod$env$data$n_stocks>1) plot.SARC.R.SSB(mod, stock = NULL) #totals
+      if(mod$input$data$n_stocks>1) plot.SARC.R.SSB(mod, stock = NULL) #totals
       plot.cv(mod)
     }
     plot.fleet.F(mod)
-    for(i in 1:mod$env$data$n_stocks) for(r in 1:mod$env$data$n_regions) {
+    for(i in 1:mod$input$data$n_stocks) for(r in 1:mod$input$data$n_regions) {
       plot.M(mod, stock = i, region = r)
     }
     plot.tile.age.year(mod, type="selAA")
@@ -163,23 +163,23 @@ plot_wham_output <- function(mod, dir.main = getwd(), out.type = 'html', res = 7
     plot.tile.age.year(mod, type="NAA_devs")
     plot_q_prior_post(mod) #flag inside to plot if prior is being used. 
     plot_q(mod)
-    if(!all(mod$env$data$Ecov_model == 0) & mod$is_sdrep) plot.ecov(mod)
+    if(!all(mod$input$data$Ecov_model == 0) & mod$is_sdrep) plot.ecov(mod)
     grDevices::dev.off()
 
     # PDF reference points -----------------
     grDevices::cairo_pdf(filename=file.path(dir.main, "ref_points.pdf"), family = fontfam, height = 10, width = 10, onefile = TRUE)
-    if(mod$env$data$n_stocks == 1 && mod$env$data$n_regions == 1 && mod$env$data$n_seasons == 1){
+    if(mod$input$data$n_stocks == 1 && mod$input$data$n_regions == 1 && mod$input$data$n_seasons == 1){
       plot.SPR.table(mod, plot=TRUE)
       plot.SPR.table(mod, plot=FALSE)
       plot.annual.SPR.targets(mod)
       plot.yield.curves(mod, plot=TRUE)
       plot.yield.curves(mod, plot=FALSE)
     }
-    if(mod$env$data$do_SPR_BRPs){
+    if(mod$input$data$do_SPR_BRPs){
       if(mod$is_sdrep) plot.FXSPR.annual(mod)
     }
-    if(mod$env$data$do_MSY_BRPs){
-      if(mod$env$data$recruit_model %in% (3:4) & mod$is_sdrep){ # these only work if Bev-Holt S-R was fit
+    if(mod$input$data$do_MSY_BRPs){
+      if(mod$input$data$recruit_model %in% (3:4) & mod$is_sdrep){ # these only work if Bev-Holt S-R was fit
         plot.MSY.annual(mod)
       }
     }
@@ -226,12 +226,12 @@ plot_wham_output <- function(mod, dir.main = getwd(), out.type = 'html', res = 7
     # PNG input_data -----------------
     dir.data <- file.path(dir.plots, "input_data")
     dir.create(dir.data, showWarnings = FALSE)
-    if(mod$env$data$n_fleets > 1) {
+    if(mod$input$data$n_fleets > 1) {
       grDevices::png(file.path(dir.data,"catch_by_fleet.png"),width=10,height=10,units="in",res=res,family=fontfam)
       plot.catch.by.fleet(mod)
       grDevices::dev.off()
     }
-    for(i in 1:mod$env$data$n_fleets){
+    for(i in 1:mod$input$data$n_fleets){
       grDevices::png(file.path(dir.data, paste0("catch_age_comp_", ffns[i],"_", rfns[mod$input$data$fleet_regions[i]], ".png")),
         width=10,height=10,units="in",res=res,family=fontfam)
       plot.age.comp.bubbles(mod, type = "catch", i=i)
@@ -240,13 +240,13 @@ plot_wham_output <- function(mod, dir.main = getwd(), out.type = 'html', res = 7
     grDevices::png(file.path(dir.data,"scaled_indices.png"),width=10,height=10,units="in",res=res,family=fontfam)
     plot.scaled.index.input(mod)
     grDevices::dev.off()
-    for(i in 1:mod$env$data$n_indices){
+    for(i in 1:mod$input$data$n_indices){
       grDevices::png(file.path(dir.data, paste0(ifns[i], "_", rfns[mod$input$data$index_regions[i]], "_age_comp.png")),
         width=10,height=10,units="in",res=res,family=fontfam)
       plot.age.comp.bubbles(mod, type = "index", i=i)
       grDevices::dev.off()
     }
-    for(i in 1:mod$env$data$n_stocks) {
+    for(i in 1:mod$input$data$n_stocks) {
       grDevices::png(file.path(dir.data,paste0("weight_at_age_SSB_", sfns[i],".png")),width=10,height=10,units="in",res=res,family=fontfam)
       plot.waa(mod,"ssb", ind = i)
       grDevices::dev.off()
@@ -257,17 +257,17 @@ plot_wham_output <- function(mod, dir.main = getwd(), out.type = 'html', res = 7
     # grDevices::png(file.path(dir.data,"weight_at_age_catch.png"),width=10,height=10,units="in",res=res,family=fontfam)
     # plot.waa(mod,"totcatch")
     # grDevices::dev.off()
-    for(i in 1:mod$env$data$n_fleets){
+    for(i in 1:mod$input$data$n_fleets){
       grDevices::png(file.path(dir.data, paste0("weight_at_age_", ffns[i],"_fleet.png")),width=10,height=10,units="in",res=res,family=fontfam)
       plot.waa(mod,"fleets", ind=i)
       grDevices::dev.off()
     }
-    for(i in 1:mod$env$data$n_indices){
+    for(i in 1:mod$input$data$n_indices){
       grDevices::png(file.path(dir.data, paste0("weight_at_age_",ifns[i],"_index.png")),width=10,height=10,units="in",res=res,family=fontfam)
       plot.waa(mod,"indices", ind=i)
       grDevices::dev.off()
     }
-    for(i in 1:mod$env$data$n_stocks) {
+    for(i in 1:mod$input$data$n_stocks) {
       grDevices::png(file.path(dir.data,paste0("maturity_", sfns[i], ".png")),width=10,height=10,units="in",res=res,family=fontfam)
       plot.maturity(mod, stock = i)
       grDevices::dev.off()
@@ -282,21 +282,21 @@ plot_wham_output <- function(mod, dir.main = getwd(), out.type = 'html', res = 7
     grDevices::png(file.path(dir.diag,"likelihood.png"),width=10,height=10,units="in",res=res,family=fontfam)
     plot.ll.table.fn(mod)
     grDevices::dev.off()
-    for(i in 1:mod$env$data$n_fleets){
+    for(i in 1:mod$input$data$n_fleets){
       plot.agg.obs.4.panel(mod, type = "catch", do.png = TRUE, fontfam=fontfam, use.i=i, od=dir.diag)
       plot.age.comp(mod, type = "catch", do.png = TRUE, fontfam=fontfam, use.i=i, od=dir.diag)
       plot.age.comp.resids(mod, type = "catch", do.png = TRUE, fontfam=fontfam, use.i=i, od=dir.diag)
     }
-    for(i in 1:mod$env$data$n_indices){
+    for(i in 1:mod$input$data$n_indices){
       plot.agg.obs.4.panel(mod, type = "index", do.png = TRUE, fontfam=fontfam, use.i=i, od=dir.diag)
       plot.age.comp(mod, type = "index", do.png = TRUE, fontfam=fontfam, use.i=i, od=dir.diag)
       plot.age.comp.resids(mod, type = "index", do.png = TRUE, fontfam=fontfam, use.i=i, od=dir.diag)
     }
-    if(!all(mod$env$data$Ecov_model == 0) & mod$is_sdrep) plot.ecov.diagnostic(mod, do.png = TRUE, fontfam=fontfam, od=dir.diag)
+    if(!all(mod$input$data$Ecov_model == 0) & mod$is_sdrep) plot.ecov.diagnostic(mod, do.png = TRUE, fontfam=fontfam, od=dir.diag)
     plot.NAA.4.panel(mod, do.png = TRUE, fontfam=fontfam, od=dir.diag)
     if(!is.null(mod$osa)) {
       plot.age.comp.resids(mod, type = "catch", osa = TRUE, do.png=TRUE, fontfam=fontfam, res=res, od=dir.diag)
-      plot.index.age.comp.resids(mod, type = "index", osa = TRUE, do.png=TRUE, fontfam=fontfam, res=res, od=dir.diag)
+      plot.age.comp.resids(mod, type = "index", osa = TRUE, do.png=TRUE, fontfam=fontfam, res=res, od=dir.diag)
       plot.osa.residuals(mod, do.png=TRUE, fontfam=fontfam, res=res, od=dir.diag)
     }
     if(mod$is_sdrep) plot.all.stdresids.fn(mod, do.png=TRUE, fontfam=fontfam, res=res, od=dir.diag)
@@ -306,11 +306,11 @@ plot_wham_output <- function(mod, dir.main = getwd(), out.type = 'html', res = 7
     # PNG results -----------------
     dir.res <- file.path(dir.plots, "results")
     dir.create(dir.res, showWarnings = FALSE)
-    for(i in 1:mod$env$data$n_fleets){
+    for(i in 1:mod$input$data$n_fleets){
       plot.sel.blocks(mod, ages.lab = mod$ages.lab, indices = FALSE, do.png=TRUE, fontfam=fontfam, use.i=i, od=dir.res)
       #plot.fleet.sel.blocks(mod, ages.lab = mod$ages.lab, do.png=TRUE, fontfam=fontfam, use.i=i, od=dir.res)
     }
-    for(i in 1:mod$env$data$n_indices){
+    for(i in 1:mod$input$data$n_indices){
       plot.sel.blocks(mod, ages.lab = mod$ages.lab, indices = TRUE, do.png=TRUE, fontfam=fontfam, use.i=i, od=dir.res)
       #plot.index.sel.blocks(mod, ages.lab = mod$ages.lab, do.png=TRUE, fontfam=fontfam, use.i=i, od=dir.res)
     }
@@ -319,14 +319,14 @@ plot_wham_output <- function(mod, dir.main = getwd(), out.type = 'html', res = 7
       plot.SSB.F.trend(mod)
       grDevices::dev.off()
     }
-    for(i in 1:mod$env$data$n_stocks) {
+    for(i in 1:mod$input$data$n_stocks) {
       grDevices::png(file.path(dir.res,paste0("SSB_at_age_",sfns[i],".png")),width=10,height=10,units="in",res=res,family=fontfam)
       plot.SSB.AA(mod, prop=FALSE, stock = i)
       grDevices::dev.off()
       grDevices::png(file.path(dir.res,paste0("SSB_at_age_proportion_",sfns[i],".png")),width=10,height=10,units="in",res=res,family=fontfam)
       plot.SSB.AA(mod, prop=TRUE, stock = i)
       grDevices::dev.off()
-      for(r in 1:mod$env$data$n_regions) {
+      for(r in 1:mod$input$data$n_regions) {
         grDevices::png(file.path(dir.res,paste0("Numbers_at_age_", sfns[i],"_", rfns[r],".png")),
           width=10,height=10,units="in",res=res,family=fontfam)
         plot.NAA(mod, prop=FALSE, stock = i, region = r)
@@ -338,8 +338,8 @@ plot_wham_output <- function(mod, dir.main = getwd(), out.type = 'html', res = 7
       }
     }
     if(mod$is_sdrep){
-      for(i in 1:mod$env$data$n_stocks) {
-        if(mod$env$data$recruit_model[i] %in% (3:4)) {
+      for(i in 1:mod$input$data$n_stocks) {
+        if(mod$input$data$recruit_model[i] %in% (3:4)) {
           grDevices::png(file.path(dir.res,paste0("SSB_Rec_", sfns[i],"_fit.png")),width=10,height=10,units="in",res=res,family=fontfam)
           plot.SR.pred.line(mod, stock = i)
           grDevices::dev.off()
@@ -354,7 +354,7 @@ plot_wham_output <- function(mod, dir.main = getwd(), out.type = 'html', res = 7
         plot.SARC.R.SSB(mod, stock = i)
         grDevices::dev.off()
       }
-      if(mod$env$data$n_stocks>1) { 
+      if(mod$input$data$n_stocks>1) { 
         grDevices::png(file.path(dir.res,paste0("SSB_Rec_time_total.png")),width=10,height=10,units="in",res=res,family=fontfam)
         plot.SARC.R.SSB(mod, stock = NULL) #totals
         grDevices::dev.off()
@@ -367,7 +367,7 @@ plot_wham_output <- function(mod, dir.main = getwd(), out.type = 'html', res = 7
     grDevices::png(file.path(dir.res,"F_byfleet.png"),width=10,height=10,units="in",res=res,family=fontfam)
     plot.fleet.F(mod)
     grDevices::dev.off()
-    for(i in 1:mod$env$data$n_stocks) for(r in 1:mod$env$data$n_regions) {
+    for(i in 1:mod$input$data$n_stocks) for(r in 1:mod$input$data$n_regions) {
       grDevices::png(file.path(dir.res,paste0("M_at_age_", sfns[i], "_", rfns[mod$input$data$stock_regions[i]],".png")),
         width=10,height=10,units="in",res=res,family=fontfam)
       plot.M(mod, stock = i, region = r)
@@ -378,13 +378,13 @@ plot_wham_output <- function(mod, dir.main = getwd(), out.type = 'html', res = 7
     plot.tile.age.year(mod, type="NAA_devs", do.png=TRUE, fontfam=fontfam, od=dir.res)
     plot_q_prior_post(mod, do.png=TRUE, fontfam=fontfam, od=dir.res) #flag inside to plot if prior is being used. 
     plot_q(mod, do.png=TRUE, fontfam=fontfam, od=dir.res)
-    if(!all(mod$env$data$Ecov_model == 0) & mod$is_sdrep) plot.ecov(mod, do.png=TRUE, fontfam=fontfam, od=dir.res, res=res)
+    if(!all(mod$input$data$Ecov_model == 0) & mod$is_sdrep) plot.ecov(mod, do.png=TRUE, fontfam=fontfam, od=dir.res, res=res)
 
     # PNG reference points -----------------
     dir.refpts <- file.path(dir.plots, "ref_points")
     dir.create(dir.refpts, showWarnings = FALSE)
     
-    if(mod$env$data$n_stocks == 1 && mod$env$data$n_regions == 1 && mod$env$data$n_seasons == 1){
+    if(mod$input$data$n_stocks == 1 && mod$input$data$n_regions == 1 && mod$input$data$n_seasons == 1){
       grDevices::png(file.path(dir.refpts,"SPR_targets_ave_plot.png"),width=10,height=10,units="in",res=res,family=fontfam)
       plot.SPR.table(mod, plot=TRUE)
       grDevices::dev.off()
@@ -395,11 +395,11 @@ plot_wham_output <- function(mod, dir.main = getwd(), out.type = 'html', res = 7
       plot.yield.curves(mod, od=dir.refpts, do.png=TRUE, fontfam=fontfam, plot=TRUE)
       plot.yield.curves(mod, od=dir.refpts, do.png=TRUE, fontfam=fontfam, plot=FALSE)
     }
-    if(mod$env$data$do_SPR_BRPs){
+    if(mod$input$data$do_SPR_BRPs){
       if(mod$is_sdrep) plot.FXSPR.annual(mod, od=dir.refpts, do.png=TRUE, fontfam=fontfam)
     }
-    if(mod$env$data$do_MSY_BRPs){
-      if(mod$env$data$recruit_model %in% (3:4) & mod$is_sdrep) plot.MSY.annual(mod, od=dir.refpts, do.png=TRUE, fontfam=fontfam)
+    if(mod$input$data$do_MSY_BRPs){
+      if(mod$input$data$recruit_model %in% (3:4) & mod$is_sdrep) plot.MSY.annual(mod, od=dir.refpts, do.png=TRUE, fontfam=fontfam)
     }
 
     # PNG retrospective -----------------

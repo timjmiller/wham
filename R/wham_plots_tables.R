@@ -1,6 +1,6 @@
 plot.ecov <- function(mod, plot.pad = FALSE, do.tex=FALSE, do.png=FALSE, fontfam="", res=72, od){
   origpar <- graphics::par(no.readonly = TRUE)
-  dat <- mod$env$data
+  dat <- mod$input$data
   ecov.pred <- mod$rep$Ecov_x
   ecov.pred.low <- ecov.pred.high <- ecov.pred.se <- matrix(NA, NROW(ecov.pred), NCOL(ecov.pred))
   ecov.obs <- dat$Ecov_obs[1:dat$n_years_Ecov,,drop=F]
@@ -94,7 +94,7 @@ plot.osa.residuals <- function(mod, do.tex=FALSE, do.png=FALSE, fontfam="", res=
   origpar <- graphics::par(no.readonly = TRUE)
   years <- mod$years
   if("agg_catch" %in% mod$osa$type){
-    dat <- subset(mod$osa, mod$osatype == "agg_catch")
+    dat <- subset(mod$osa, mod$osa$type == "agg_catch")
     dat$fleet <- sapply(dat$fleet, function(x) as.integer(strsplit(x, "_")[[1]][2]))
     dat$fleet <- factor(dat$fleet) #have to make sure integers are in order
     n.fleets <- length(levels(dat$fleet))
@@ -411,7 +411,7 @@ plot.osa.residuals <- function(mod, do.tex=FALSE, do.png=FALSE, fontfam="", res=
     }
   }
 
-  if(!all(mod$env$data$Ecov_model == 0)){
+  if(!all(mod$input$data$Ecov_model == 0)){
     dat <- subset(mod$osa, mod$osa$type == "Ecov")
     dat$fleet <- sapply(dat$fleet, function(x) as.integer(strsplit(x, "_")[[1]][2]))
     dat$fleet <- factor(dat$fleet) #have to make sure integers are in order
@@ -423,7 +423,7 @@ plot.osa.residuals <- function(mod, do.tex=FALSE, do.png=FALSE, fontfam="", res=
       tmp <- subset(dat, dat$fleet==names(table(dat$fleet))[f])
       obs_ind <- which(mod$input$data$Ecov_use_obs[,f]==1)
       ecov_years <- mod$input$years_Ecov[obs_ind] 
-      #ecov_years <- mod$input$years_Ecov[1] + 0:(mod$env$data$n_years_Ecov-1)
+      #ecov_years <- mod$input$years_Ecov[1] + 0:(mod$input$data$n_years_Ecov-1)
       tmp$year <- ecov_years#[tmp$year+1] # year in osa is MODEL year, not Ecov year
       tmp$pred <- mod$rep$Ecov_x[obs_ind,f]
       tmp <- subset(tmp, !is.nan(tmp$residual))
@@ -539,30 +539,30 @@ fit.summary.text.plot.fn <- function(mod){
   recs <- c("Random walk","Random about mean","Bev-Holt","Ricker")
   env.mod <- c("RW", "AR1")
   # env.where <- c('Recruitment','Growth','Mortality')
-  env.where <- c('Recruitment','Mortality',paste0("q for index ", 1:mod$env$data$n_indices))  
+  env.where <- c('Recruitment','Mortality',paste0("q for index ", 1:mod$input$data$n_indices))  
   env.how <- c("controlling", "limiting", "lethal", "masking", "directive")
-  fleet_selblocks <- lapply(1:mod$env$data$n_fleets, function(x) unique(mod$env$data$selblock_pointer_fleets[,x]))
-  index_selblocks <- lapply(1:mod$env$data$n_indices, function(x) unique(mod$env$data$selblock_pointer_indices[,x]))
+  fleet_selblocks <- lapply(1:mod$input$data$n_fleets, function(x) unique(mod$input$data$selblock_pointer_fleets[,x]))
+  index_selblocks <- lapply(1:mod$input$data$n_indices, function(x) unique(mod$input$data$selblock_pointer_indices[,x]))
   plot(1:10,1:10,type='n',axes=F,xlab="",ylab="")
   nl <- 10
   graphics::text(5,nl <- nl-0.5,mod$model_name)
   graphics::text(5,nl <- nl-0.5,paste0("Model years: ", min(mod$years), "-", max(mod$years)))
-  if(mod$env$data$n_years_proj>0){
-    proj.yrs <- utils::tail(mod$years_full, mod$env$data$n_years_proj)
-    proj.txt <- ifelse(mod$env$data$n_years_proj>0, paste0(min(proj.yrs), "-", max(proj.yrs)),"none")
+  if(mod$input$data$n_years_proj>0){
+    proj.yrs <- utils::tail(mod$years_full, mod$input$data$n_years_proj)
+    proj.txt <- ifelse(mod$input$data$n_years_proj>0, paste0(min(proj.yrs), "-", max(proj.yrs)),"none")
     graphics::text(5,nl <- nl-0.5,paste0("Projection years: ", proj.txt))
   }
-  graphics::text(5,nl <- nl-0.5,paste0("Number of stocks: ", mod$env$data$n_stocks))
-  graphics::text(5,nl <- nl-0.5,paste0("Number of regions: ", mod$env$data$n_regions))
-  graphics::text(5,nl <- nl-0.5,paste0("Number of fleets: ", mod$env$data$n_fleets))
-  graphics::text(5,nl <- nl-0.5, paste0("Fleet Age Comp Models: ", paste(acm[mod$env$data$age_comp_model_fleets], collapse = ", ")))
-  graphics::text(5,nl <- nl-0.5,paste0("Number of indices: ", mod$env$data$n_indices))
-  graphics::text(5,nl <- nl-0.5, paste0("Index Age Comp Models: ", paste(acm[mod$env$data$age_comp_model_indices], collapse = ", ")))
-  graphics::text(5,nl <- nl-0.5,paste0("Recruitment model for each stock: ", recs[mod$env$data$recruit_model]))
-  dat <- mod$env$data
-  if(!all(mod$env$data$Ecov_model == 0)){
-    for(ec in 1:mod$env$data$n_Ecov) {
-      ec.mod <- env.mod[mod$env$data$Ecov_model[ec]]
+  graphics::text(5,nl <- nl-0.5,paste0("Number of stocks: ", mod$input$data$n_stocks))
+  graphics::text(5,nl <- nl-0.5,paste0("Number of regions: ", mod$input$data$n_regions))
+  graphics::text(5,nl <- nl-0.5,paste0("Number of fleets: ", mod$input$data$n_fleets))
+  graphics::text(5,nl <- nl-0.5, paste0("Fleet Age Comp Models: ", paste(acm[mod$input$data$age_comp_model_fleets], collapse = ", ")))
+  graphics::text(5,nl <- nl-0.5,paste0("Number of indices: ", mod$input$data$n_indices))
+  graphics::text(5,nl <- nl-0.5, paste0("Index Age Comp Models: ", paste(acm[mod$input$data$age_comp_model_indices], collapse = ", ")))
+  graphics::text(5,nl <- nl-0.5,paste0("Recruitment model for each stock: ", recs[mod$input$data$recruit_model]))
+  dat <- mod$input$data
+  if(!all(mod$input$data$Ecov_model == 0)){
+    for(ec in 1:mod$input$data$n_Ecov) {
+      ec.mod <- env.mod[mod$input$data$Ecov_model[ec]]
       ec.label <- mod$input$Ecov_names[ec]
       if(length(ec.mod)) {
         out <- paste0("Environmental covariate ", ec.label, " modeled as ",ec.mod,".\n")
@@ -590,8 +590,8 @@ fit.summary.text.plot.fn <- function(mod){
   } else {
     graphics::text(5,nl <- nl-0.5, "No Environmental covariates.")
   }
-  graphics::text(5,nl <- nl-0.5,paste0("Number of Selectivity blocks: ", mod$env$data$n_selblocks))
-  graphics::text(5,nl <- nl-0.5, paste0("Selectivity Block Types: ", paste(selmods[mod$env$data$selblock_models], collapse = ", ")))
+  graphics::text(5,nl <- nl-0.5,paste0("Number of Selectivity blocks: ", mod$input$data$n_selblocks))
+  graphics::text(5,nl <- nl-0.5, paste0("Selectivity Block Types: ", paste(selmods[mod$input$data$selblock_models], collapse = ", ")))
   for(i in 1:length(fleet_selblocks)) graphics::text(5,nl <- nl-0.5, paste0("Fleet ", i, " Selectivity Blocks: ", paste(fleet_selblocks[i], collapse = ", ")))
   for(i in 1:length(index_selblocks)) graphics::text(5,nl <- nl-0.5, paste0("Index ", i, " Selectivity Blocks: ", paste(index_selblocks[i], collapse = ", ")))
   graphics::text(5,nl <- nl-0.5,paste0("Run date: ",format(mod$date, usetz = TRUE)))
@@ -625,9 +625,9 @@ plot.ll.table.fn <- function(mod,plot.colors){
   lls <- mod$rep[grep("nll",names(mod$rep))]
   ll.names <- names(lls)
   #n.like <- length(lls)
-  n_fleets <- mod$env$data$n_fleets
-  n_indices <- mod$env$data$n_indices
-  n_regions <- mod$env$data$n_regions
+  n_fleets <- mod$input$data$n_fleets
+  n_indices <- mod$input$data$n_indices
+  n_regions <- mod$input$data$n_regions
   obs.ll.names <-c("nll_agg_catch", "nll_catch_acomp", "nll_agg_index", "nll_index_acomp", "nll_Ecov_obs")
   obs.lls <- lls[names(lls) %in% obs.ll.names]
   obs.lls <- lapply(obs.lls, function(x) apply(x,2,sum))
@@ -637,7 +637,7 @@ plot.ll.table.fn <- function(mod,plot.colors){
   names(obs.lls$nll_catch_acomp) <- paste0(fleet.names, "Age Comp")
   names(obs.lls$nll_agg_index) <- paste0(index.names, "Catch")
   names(obs.lls$nll_index_acomp) <- paste0(index.names, "Age Comp")
-  #if(sum(mod$env$data$Ecov_use_obs)>0) {
+  #if(sum(mod$input$data$Ecov_use_obs)>0) {
     obs.lls$nll_Ecov_obs <- apply(lls$nll_Ecov_obs,2,sum)
     names(obs.lls$nll_Ecov_obs) <- paste0("Ecov: ", mod$input$Ecov_names, " observations")
   #}
@@ -657,15 +657,15 @@ plot.ll.table.fn <- function(mod,plot.colors){
     "delta-gamma (CV=(CV-in)*(1+phi)",
     "delta-Generalized Gamma"
     )
-  obs.dists$nll_agg_catch[] <- paste0("x ~ ", agg_mods[mod$env$data$catch_model])
-  obs.dists$nll_agg_index[] <- paste0("x ~ ", agg_mods[mod$env$data$index_model])
+  obs.dists$nll_agg_catch[] <- paste0("x ~ ", agg_mods[mod$input$data$catch_model])
+  obs.dists$nll_agg_index[] <- paste0("x ~ ", agg_mods[mod$input$data$index_model])
   # obs.dists$nll_agg_catch[] <- "log(x) ~ Gaussian"
   # obs.dists$nll_agg_index[] <- "log(x) ~ Gaussian"
   acm <- c("Multinomial", "Dirichlet-multinomial", "Dirichlet (miss0)", "Dirichlet (pool0)","Logistic normal (miss0)",
     "Logistic normal AR1 corr (miss0)", "Logistic normal (pool0)", "ZI-logistic normal(1)","ZI-logistic normal(2)", "MV Tweedie", 
     "Dirichlet-multinomial (linearized)")
-  obs.dists$nll_catch_acomp[] <- paste0("x ~ ", acm[mod$env$data$age_comp_model_fleets])
-  obs.dists$nll_index_acomp[] <- paste0("x ~ ", acm[mod$env$data$age_comp_model_indices])
+  obs.dists$nll_catch_acomp[] <- paste0("x ~ ", acm[mod$input$data$age_comp_model_fleets])
+  obs.dists$nll_index_acomp[] <- paste0("x ~ ", acm[mod$input$data$age_comp_model_indices])
   if(!is.null(obs.dists$nll_Ecov_obs)) obs.dists$nll_Ecov_obs[] <- "x ~ Gaussian"
 
   proc.rep.names <- c("nll_NAA", "nll_N1", "nll_mu_re", "nll_mu_prior", "nll_M", "nll_log_b", "nll_L", "nll_sel", 
@@ -771,11 +771,11 @@ get.RMSEs.fn <- function(model)
   #   sdrep <- model$sdrep
   # }  
     # temp <- sdrep[rownames(sdrep) %in% "log_catch_resid",]
-    # catch_stdresid <- matrix(temp[,1]/temp[,2], model$env$data$n_years_model, model$env$data$n_fleets)
+    # catch_stdresid <- matrix(temp[,1]/temp[,2], model$input$data$n_years_model, model$input$data$n_fleets)
     # temp <- sdrep[rownames(sdrep) %in% "log_index_resid",]
-    # index_stdresid <- matrix(temp[,1]/temp[,2], model$env$data$n_years_model, model$env$data$n_indices)
-    # temp <- model$env$data$catch_paa - aperm(model$rep$pred_catch_paa[1:model$env$data$n_years_model,,,drop=FALSE],c(2,1,3))
-    #temp <- model$env$data$catch_paa - aperm(model$rep$pred_catch_paa,c(2,1,3))
+    # index_stdresid <- matrix(temp[,1]/temp[,2], model$input$data$n_years_model, model$input$data$n_indices)
+    # temp <- model$input$data$catch_paa - aperm(model$rep$pred_catch_paa[1:model$input$data$n_years_model,,,drop=FALSE],c(2,1,3))
+    #temp <- model$input$data$catch_paa - aperm(model$rep$pred_catch_paa,c(2,1,3))
     if(length(catch_stdresid)){
       out$RMSE$catch <- sqrt(apply(catch_stdresid^2,2,mean, na.rm = TRUE))
       out$RMSE_n$catch <- apply(catch_stdresid^2,2,function(x) sum(!is.na(x)))
@@ -819,10 +819,10 @@ get.wham.results.fn <- function(mod, out.dir, do.tex = FALSE, do.png = FALSE, fo
   ages <- mod$ages.lab #not used in cpp, assumes last age is a plus group
   ny <- length(years)
   na <- length(ages)
-  ni <- mod$env$data$n_indices
-  nf <- mod$env$data$n_fleets
-  ns <- mod$env$data$n_stocks
-  nr <- mod$env$data$n_regions
+  ni <- mod$input$data$n_indices
+  nf <- mod$input$data$n_fleets
+  ns <- mod$input$data$n_stocks
+  nr <- mod$input$data$n_regions
 
   res <- list()
   res$ll <- -mod$opt$obj
@@ -851,16 +851,16 @@ get.wham.results.fn <- function(mod, out.dir, do.tex = FALSE, do.png = FALSE, fo
     SSB.lo <- SSB * exp( - stats::qnorm(0.975)*temp[[2]]$log_SSB)
     SSB.hi <- SSB * exp( stats::qnorm(0.975)*temp[[2]]$log_SSB)
     for(i in 1:ns) {
-      R[,i] <- exp(temp[[1]]$log_NAA_rep[i,mod$env$data$spawn_regions[i],,1])
-      R.lo[,i] <- R[,i] * exp(- stats::qnorm(0.975)*temp[[2]]$log_NAA_rep[i,mod$env$data$spawn_regions[i],,1])
-      R.hi[,i] <- R[,i] * exp( stats::qnorm(0.975)*temp[[2]]$log_NAA_rep[i,mod$env$data$spawn_regions[i],,1])
+      R[,i] <- exp(temp[[1]]$log_NAA_rep[i,mod$input$data$spawn_regions[i],,1])
+      R.lo[,i] <- R[,i] * exp(- stats::qnorm(0.975)*temp[[2]]$log_NAA_rep[i,mod$input$data$spawn_regions[i],,1])
+      R.hi[,i] <- R[,i] * exp( stats::qnorm(0.975)*temp[[2]]$log_NAA_rep[i,mod$input$data$spawn_regions[i],,1])
     }
     Fbar <- exp(temp[[1]]$log_Fbar)
     Fbar.lo <- Fbar * exp(- stats::qnorm(0.975)*temp[[2]]$log_Fbar)
     Fbar.hi <- Fbar * exp( stats::qnorm(0.975)*temp[[2]]$log_Fbar)
   } else {
     SSB[] <- mod$rep$SSB
-    for(i in 1:ns) R[,i] <- mod$rep$NAA[i,mod$env$data$spawn_regions[i],,1]
+    for(i in 1:ns) R[,i] <- mod$rep$NAA[i,mod$input$data$spawn_regions[i],,1]
     Fbar[] <- mod$rep$Fbar
   }
 
@@ -922,7 +922,7 @@ get.wham.results.fn <- function(mod, out.dir, do.tex = FALSE, do.png = FALSE, fo
   }
   graphics::box(lwd = 2)
   if(use_outer) graphics::mtext(side = 1, "Year", cex = 2, outer = TRUE,line = x_line)
-  ar <- c(min(mod$env$data$Fbar_ages), max(mod$env$data$Fbar_ages))
+  ar <- c(min(mod$input$data$Fbar_ages), max(mod$input$data$Fbar_ages))
   graphics::mtext(side = 2, paste0("Average F (",ages[ar[1]],"-",ages[ar[2]],")"), cex = 2, outer = use_outer, line = y_line)
   if(do.tex | do.png) grDevices::dev.off() else graphics::par(origpar)
   # graphics::par(origpar)
@@ -935,9 +935,9 @@ plot.all.stdresids.fn <- function(mod, do.tex = FALSE, do.png = FALSE, fontfam =
   years <- mod$years
   # load Ecov residuals
   xe <- NULL
-  if(!all(mod$env$data$Ecov_model == 0)){
-    ny <- mod$env$data$n_years_Ecov
-    ni <- mod$env$data$n_Ecov
+  if(!all(mod$input$data$Ecov_model == 0)){
+    ny <- mod$input$data$n_years_Ecov
+    ni <- mod$input$data$n_Ecov
     Ecov_resid <- Ecov_resid.lo <- Ecov_resid.hi <- matrix(NA, nrow = ny, ncol = ni)
     if(class(mod$sdrep)[1] == "sdreport"){
       temp <- list(as.list(mod$sdrep, what = "Est", report = T),
@@ -959,7 +959,7 @@ plot.all.stdresids.fn <- function(mod, do.tex = FALSE, do.png = FALSE, fontfam =
       hi = numeric())
     for(i in 1:ni)
     {
-      ind <- which(mod$env$data$Ecov_use_obs[,i] == 1)
+      ind <- which(mod$input$data$Ecov_use_obs[,i] == 1)
       td <- data.frame(Label = rep(i,length(ind)),
         Year = mod$input$years_Ecov[ind],
         Stdres = Ecov_resid[ind,i],
@@ -974,9 +974,9 @@ plot.all.stdresids.fn <- function(mod, do.tex = FALSE, do.png = FALSE, fontfam =
   }
 
   # load Index residuals
-  ny <- mod$env$data$n_years_model
-  ni <- mod$env$data$n_indices
-  nf <- mod$env$data$n_fleets
+  ny <- mod$input$data$n_years_model
+  ni <- mod$input$data$n_indices
+  nf <- mod$input$data$n_fleets
   log_index_resid <- log_index_resid.lo <- log_index_resid.hi <- matrix(NA, ny, ni)
   log_catch_resid <- log_catch_resid.lo <- log_catch_resid.hi <- matrix(NA, ny, nf)
   log_catch_resid[] <- mod$rep$log_catch_resid
@@ -1007,7 +1007,7 @@ plot.all.stdresids.fn <- function(mod, do.tex = FALSE, do.png = FALSE, fontfam =
     hi = numeric())
   for(i in 1:ni)
   {
-    ind <- which(mod$env$data$use_indices[,i] == 1)
+    ind <- which(mod$input$data$use_indices[,i] == 1)
     td <- data.frame(Label = rep(i,length(ind)),
       Year = years[ind],
       Stdres = log_index_resid[ind,i],
@@ -1022,7 +1022,7 @@ plot.all.stdresids.fn <- function(mod, do.tex = FALSE, do.png = FALSE, fontfam =
   # if(!is.null(index.names)) levels(x$Index) <- index.names
 
   # load catch data (fleet)
-  ni <- mod$env$data$n_fleets
+  ni <- mod$input$data$n_fleets
   xc <- data.frame(Label = integer(),
     Year = numeric(),
     Stdres = numeric(),
@@ -1081,7 +1081,7 @@ plot.agg.obs.4.panel <- function(mod, type = "catch", do.tex = FALSE, do.png = F
 {
   origpar <- graphics::par(no.readonly = TRUE)
   years <- mod$years
-  dat <- mod$env$data
+  dat <- mod$input$data
   rep <- mod$rep
   years_full <- mod$years_full
   if(type == "catch"){
@@ -1109,28 +1109,28 @@ plot.agg.obs.4.panel <- function(mod, type = "catch", do.tex = FALSE, do.png = F
     file_name_type_text <- "Index_4panel_"
   }
 
-  std_logres <- sd <- matrix(NA, years, n_series)
+  std_logres <- sd <- matrix(NA, length(years), n_series)
   
   indy <- which(model %in% c(1:2,9:10))
-  indx <- which(obs_pos[,indy])
+  indx <- which(as.logical(obs_pos[,indy]))
   sd[,indy][indx] <- sqrt(exp(nll_pars[indy,,2][indx]^2) - 1) #delta-method approx for SD(log(x)) = SD(x)/x = CV = sqrt(exp(sigma^2) - 1)
   std_logres[,indy][indx] <- (log(obs[,indy]) - log_pred[,indy])[indx]/sd
   
   indy <- which(model %in% c(3:4, 11:12)) #gamma
-  indx <- which(obs_pos[,indy])
+  indx <- which(as.logical(obs_pos[,indy]))
   sd[,indy][indx] <- 1/sqrt(nll_pars[indy,,2][indx]^2) #delta-method approx for SD(log(x)) = SD(x)/x = CV = 1/sqrt(alpha)
   std_logres[,indy][indx] <-  (log(obs[,indy]) - log_pred[,indy])[indx]/sd
   
   indy <- which(model %in% c(5, 13)) #gengamma
-  indx <- which(obs_pos[,indy])
+  indx <- which(as.logical(obs_pos[,indy]))
   nu <- nll_pars[indy,,3][indx]
   sigma <- nll_pars[indy,,2][indx]
   theta <- 1/(sigma^2 * nu^2)
   sd[,indy][indx] <- gamma(theta)*gamma(theta + 2/nu)/gamma(theta + 1/nu) -1 #delta-method approx for SD(log(x)) = SD(x)/x = CV
   std_logres[,indy][indx] <-  (log(obs[,indy]) - log_pred[,indy])[indx]/sd
 
-  indy <- which(mode %in% c(6:8)) #tweedie
-  indx <- which(obs_pos[,indy])
+  indy <- which(model %in% c(6:8)) #tweedie
+  indx <- which(as.logical(obs_pos[,indy]))
   mu <- nll_pars[indy,,1][indx]
   phi <- nll_pars[indy,,2][indx]
   p <- nll_pars[indy,,3][indx]
@@ -1169,7 +1169,7 @@ plot.agg.obs.4.panel <- function(mod, type = "catch", do.tex = FALSE, do.png = F
 		graphics::title(series.name.plt, outer=T, line=-1)
 		plot(years, std_logres[,i], type='h', lwd=2, col=plot.colors[i], xlab="Year", ylab="Log-scale Std. Residual")
 		graphics::abline(h=0)
-		graphics::hist(log_stdres[,i], plot=T, xlab="Std. Residual", ylab="Proportion", freq=F, main=NULL)
+		graphics::hist(std_logres[,i], plot=T, xlab="Std. Residual", ylab="Proportion", freq=F, main=NULL)
     if(do.tex | do.png) grDevices::dev.off() else graphics::par(origpar)
 	}
 }
@@ -1182,7 +1182,7 @@ plot.NAA.4.panel <- function(mod, do.tex = FALSE, do.png = FALSE, fontfam="", re
   graphics::par(mar=c(4,4,3,2), oma=c(1,1,1,1), mfrow=c(2,2))
   years <- mod$years
   years_full <- mod$years_full
-  dat <- mod$env$data
+  dat <- mod$input$data
   pred_NAA <- mod$rep$pred_NAA
   NAA <- mod$rep$NAA
   sigma_all <- exp(mod$parList$log_NAA_sigma) #n_stocks x n_ages
@@ -1240,7 +1240,7 @@ plot.NAA.4.panel <- function(mod, do.tex = FALSE, do.png = FALSE, fontfam="", re
 # {
 #   origpar <- graphics::par(no.readonly = TRUE)
 #   #ages <- mod$ages.lab
-#   dat <- mod$env$data
+#   dat <- mod$input$data
 #   ages <- 1:dat$n_ages
 # 	n.ages <- length(ages)
 #   stocks <- 1:dat$n_stocks
@@ -1282,9 +1282,9 @@ plot.age.comp <- function(mod, type = "catch", do.tex = FALSE, do.png = FALSE, f
 {
   origpar <- graphics::par(no.readonly = TRUE)
   years <- mod$years
-  dat <- mod$env$data
+  dat <- mod$input$data
   rep <- mod$rep
-  ages <- 1:mod$env$data$n_ages
+  ages <- 1:mod$input$data$n_ages
   ages.lab <- mod$ages.lab
   if(type == "catch"){
     pred <- rep$pred_catch_paa
@@ -1306,17 +1306,17 @@ plot.age.comp <- function(mod, type = "catch", do.tex = FALSE, do.png = FALSE, f
   }
 
   series <- 1:n_series
-  n_regions <- mod$env$data$n_regions
+  n_regions <- mod$input$data$n_regions
   if(!missing(use.i)) series <- use.i
   if(missing(plot.colors)) plot.colors <- viridisLite::viridis(n=length(series)) #mypalette(series)
   pattern <- "-| |\\#|/|:|\\?|<|>|\\|\\\\|\\*" #find -, or space, or #, or /, or :, or ?, or < or > or | or \\ or *
-  ffns <- gsub(pattern, "_", seriesnames)
+  ffns <- gsub(pattern, "_", series_names)
   rfns <- gsub(pattern, "_", mod$input$region_names)
 	for (i in series)
 	{
     acomp.obs <- obs[i,,]
     acomp.obs[which(use_obs[,i]==0),] <- NA
-    acomp.pred <- pred[i,1:mod$env$data$n_years_model,]
+    acomp.pred <- pred[i,1:mod$input$data$n_years_model,]
     series.name.fn <- paste0(ffns[i], "_", rfns[series_regions[i]])
     series.name.plt <- paste0(series_names[i], ifelse(n_regions>1, paste0(" in ", mod$input$region_names[series_regions[i]]), ""))
     if(do.tex) grDevices::cairo_pdf(file.path(od, paste0("Catch_age_comp_", series.name.fn, "_a.pdf")), family = fontfam, height = 10, width = 10)
@@ -1363,7 +1363,7 @@ plot.age.comp <- function(mod, type = "catch", do.tex = FALSE, do.png = FALSE, f
 #revised
 
 pearson.fn <- function(mod, index = NULL, fleet = NULL, age_comp_mod= 1, sims = NULL) {
-  dat <- mod$env$data
+  dat <- mod$input$data
   rep <- mod$rep
   if(!is.null(index)) {
     age_comp_mod <- dat$age_comp_model_indices[index]
@@ -1401,7 +1401,7 @@ plot.age.comp.resids <- function(mod, type = "catch", ages, ages.lab, scale.catc
   do.tex = FALSE, do.png = FALSE, fontfam="", res = 72, osa = FALSE, use.i, od) {
 
   origpar <- graphics::par(no.readonly = TRUE)
-  dat <- mod$env$data
+  dat <- mod$input$data
   if(missing(ages)) ages <- 1:dat$n_ages
   if(missing(ages.lab)) ages.lab <- mod$ages.lab
   n_ages <- dat$n_ages
@@ -1498,15 +1498,15 @@ plot.sel.blocks <- function(mod, ages, ages.lab, plot.colors, indices = FALSE, d
   origpar <- graphics::par(no.readonly = TRUE)
   graphics::par(mfrow=c(1,1))
 	cc<-0
-  dat <- mod$env$data
+  dat <- mod$input$data
   n_regions <- dat$n_regions
   if(missing(ages)) ages <- 1:dat$n_ages
   if(missing(ages.lab)) ages.lab <- ages
 	years <- mod$years
 	if(!missing(use.i)) fleets <- use.i
 	else {
-    fleets <- 1:mod$env$data$n_fleets
-    if(indices) fleets <- 1:mod$env$data$n_indices
+    fleets <- 1:mod$input$data$n_fleets
+    if(indices) fleets <- 1:mod$input$data$n_indices
   }
   if(!indices) {
     fleet_names <- mod$input$fleet_names
@@ -1566,14 +1566,14 @@ plot.fleet.sel.blocks <- function(mod, ages, ages.lab, plot.colors, do.tex = FAL
   origpar <- graphics::par(no.readonly = TRUE)
   graphics::par(mfrow=c(1,1))
 	cc<-0
-  dat <- mod$env$data
+  dat <- mod$input$data
   if(missing(ages)) ages <- 1:dat$n_ages
   if(missing(ages.lab)) ages.lab <- ages
   sb_p <- dat$selblock_pointer_fleets #selblock pointer by year and fleet
   if(missing(plot.colors)) plot.colors <- wham_palette(length(unique(sb_p)))
 	years <- mod$years
 	if(!missing(use.i)) fleets <- use.i
-	else fleets <- 1:mod$env$data$n_fleets
+	else fleets <- 1:mod$input$data$n_fleets
   pattern <- "-| |\\#|/|:|\\?|<|>|\\|\\\\|\\*" #find -, or space, or #, or /, or :, or ?, or < or > or | or \\ or *
   ffns <- gsub(pattern, "_", mod$input$fleet_names)
   # ffns <- chartr(" ", "_", mod$input$fleet_names)
@@ -1620,14 +1620,14 @@ plot.index.sel.blocks <- function(mod, ages, ages.lab, plot.colors, do.tex = FAL
   origpar <- graphics::par(no.readonly = TRUE)
   graphics::par(mfrow=c(1,1))
 	cc<-0
-  dat <- mod$env$data
+  dat <- mod$input$data
   if(missing(ages)) ages <- 1:dat$n_ages
   if(missing(ages.lab)) ages.lab <- ages
   sb_p <- dat$selblock_pointer_indices #selblock pointer by year and index
   if(missing(plot.colors)) plot.colors <- wham_palette(length(unique(sb_p)))
 	years <- mod$years
 	if(!missing(use.i)) indices <- use.i
-	else indices <- 1:mod$env$data$n_indices
+	else indices <- 1:mod$input$data$n_indices
 
 	for (i in indices)
 	{
@@ -1671,12 +1671,12 @@ plot.SSB.F.trend<-function(mod, alpha = 0.05)
   origpar <- graphics::par(no.readonly = TRUE)
   years_full <- mod$years_full
   years <- mod$years
-  n_ages <- mod$env$data$n_ages
-  n_regions <- mod$env$data$n_regions
+  n_ages <- mod$input$data$n_ages
+  n_regions <- mod$input$data$n_regions
 
   tcol <- grDevices::col2rgb('black')
   tcol <- paste(grDevices::rgb(tcol[1,],tcol[2,], tcol[3,], maxColorValue = 255), "55", sep = '')
-  ssb <- ssb.lo <- ssb.hi <- matrix(NA, nrow = length(years_full), ncol = mod$env$data$n_stocks)
+  ssb <- ssb.lo <- ssb.hi <- matrix(NA, nrow = length(years_full), ncol = mod$input$data$n_stocks)
   faa <- faa.lo <- faa.hi <- array(NA, dim = dim(mod$rep$log_FAA_by_region))
   full.f <- full.f.lo <- full.f.hi <- matrix(NA, length(years_full), n_regions)
   if(class(mod$sdrep)[1] == "sdreport"){
@@ -1702,19 +1702,19 @@ plot.SSB.F.trend<-function(mod, alpha = 0.05)
   max.y <- max(ssb.hi)
   na.se <- is.na(max.y)
   if(na.se) max.y <- max(ssb)
-  pal <- wham_palette(mod$env$data$n_stocks)
+  pal <- wham_palette(mod$input$data$n_stocks)
   plot(years_full, ssb[,1], type='n', lwd=2, xlab="", ylab="", ylim=c(0,max.y), axes = FALSE)
   graphics::axis(1, labels = FALSE)
   graphics::axis(2)
   graphics::box()
   graphics::mtext(side = 2, "SSB (mt)", outer = FALSE, line = 3)
   graphics::grid(col = grDevices::gray(0.7))
-  for(s in 1:mod$env$data$n_stocks){
+  for(s in 1:mod$input$data$n_stocks){
     graphics::lines(years_full, ssb[,s], col = pal[s], lwd = 2)
     if(!na.se) graphics::polygon(c(years_full,rev(years_full)), c(ssb.lo[,s],rev(ssb.hi[,s])), col = grDevices::adjustcolor(pal[s], alpha.f=0.4), border = "transparent")
   }
   if(length(years_full) > length(years)) graphics::abline(v=utils::tail(years,1), lty=2, lwd=1)
-  if(mod$env$data$n_stocks>1) graphics::legend("topright", lty = 1, col = pal, lwd = 2, legend = mod$input$stock_names)
+  if(mod$input$data$n_stocks>1) graphics::legend("topright", lty = 1, col = pal, lwd = 2, legend = mod$input$stock_names)
   
   # F trend
   max.y <- max(full.f.hi)
@@ -1734,7 +1734,7 @@ plot.SSB.F.trend<-function(mod, alpha = 0.05)
   	graphics::polygon(c(years_full,rev(years_full)), c(full.f.lo[,i],rev(full.f.hi[,i])), col = grDevices::adjustcolor(pal[i], alpha.f=0.4), border = "transparent")
   }
   if(length(years_full) > length(years)) graphics::abline(v=utils::tail(years,1), lty=2, lwd=1)
-  if(mod$env$data$n_regions>1) graphics::legend("topright", lty = 1, col = pal, lwd = 2, legend = mod$input$region_names)
+  if(mod$input$data$n_regions>1) graphics::legend("topright", lty = 1, col = pal, lwd = 2, legend = mod$input$region_names)
   graphics::par(origpar)
 }  #end function
 
@@ -1743,7 +1743,7 @@ plot.SSB.F.trend<-function(mod, alpha = 0.05)
 plot.SSB.AA <- function(mod, ages, ages.lab, plot.colors, prop=FALSE, stock = 1)
 {
   origpar <- graphics::par(no.readonly = TRUE)
-  dat = mod$env$data
+  dat = mod$input$data
   if(missing(ages)) ages <- 1:dat$n_ages
   if(missing(ages.lab)) ages.lab <- mod$ages.lab
 	n.ages <- length(ages)
@@ -1751,8 +1751,8 @@ plot.SSB.AA <- function(mod, ages, ages.lab, plot.colors, prop=FALSE, stock = 1)
 	years<-  mod$years
   years_full <-  mod$years_full
 	n.yrs <- length(years_full)
+  ssbfrac <- dat$fracyr_SSB
   ssb.aa <- mod$rep$NAA_spawn[stock,,] * mod$rep$waa_ssb[stock,,] * mod$rep$mature_all[stock,,]/1000
-  #ssbfrac <- dat$fracyr_SSB
 	#ssb.aa <- (mod$rep$NAA * exp(-ssbfrac * (mod$rep$FAA_tot + mod$rep$MAA)) * dat$waa[dat$waa_pointer_ssb,,] * dat$mature)/1000
 	ssb.max <- max(apply(ssb.aa,1,sum))
 
@@ -1784,7 +1784,7 @@ plot.NAA <- function(mod, ages, ages.lab, plot.colors, scale = 1000, units = exp
 {
   origpar <- graphics::par(no.readonly = TRUE)
   graphics::par(mfrow=c(1,1))
-  dat <- mod$env$data
+  dat <- mod$input$data
 	## stacked barplot of NAA
   if(missing(ages)) ages <- 1:dat$n_ages
   if(missing(ages.lab)) ages.lab <- mod$ages.lab
@@ -1834,7 +1834,7 @@ plot.recr.ssb.yr <- function(mod, ssb.units = "kmt", recruits.units = expression
 
   std <- summary(mod$sdrep, "report")
   cov <- mod$sdrep$cov
-  dat <- mod$env$data
+  dat <- mod$input$data
   years <- mod$years
   nyrs <- length(years)
   n_regions <- dat$n_regions
@@ -2020,7 +2020,7 @@ plot.fleet.F <- function(mod, plot.colors)
   #   std <- mod$sdrep
   # }
   # faa.ind <- which(rownames(std) == "log_FAA_tot")
-  # log.faa <- matrix(std[faa.ind,1], nyrs, mod$env$data$n_ages)
+  # log.faa <- matrix(std[faa.ind,1], nyrs, mod$input$data$n_ages)
 
   if(missing(plot.colors)) plot.colors <- wham_palette(n_fleets)
   plot(years_full, F[,1], xlab="Year", ylab="Full F", ylim=c(0,max(F)),	type='n', lty=1, lwd=2)
@@ -2050,7 +2050,7 @@ plot.cv <- function(mod)
   years <- mod$years
   years_full <- mod$years_full
   nyrs <- length(years_full)
-  dat <- mod$env$data
+  dat <- mod$input$data
 	if(class(mod$sdrep)[1] == "sdreport"){
     std <- summary(mod$sdrep)
   } else {
@@ -2102,7 +2102,7 @@ plot.cv <- function(mod)
 #------------------------------------
 plot.M <- function(mod, ages, ages.lab, alpha = 0.05, plot.colors, stock = 1, region = 1)
 {
-  dat <- mod$env$data
+  dat <- mod$input$data
   if(missing(ages)) ages <- 1:dat$n_ages
   if(missing(ages.lab)) ages.lab <- mod$ages.lab
 	n_ages <- length(ages)
@@ -2137,7 +2137,7 @@ plot.catch.by.fleet <- function(mod, units = "mt", plot.colors)
 {
   origpar <- graphics::par(no.readonly = TRUE)
   graphics::par(mfrow = c(1,1))
-  dat <- mod$env$data
+  dat <- mod$input$data
   n_regions <- dat$n_regions
   years <- mod$years
   nyrs <- length(years)
@@ -2170,7 +2170,7 @@ plot.scaled.index.input <- function(mod, plot.colors)
   graphics::par(mfrow=c(2,1), mar = c(1,1,1,1), oma = c(4,4,0,15))
   years <- mod$years
   nyrs <- length(years)
-  dat <- mod$env$data
+  dat <- mod$input$data
 	indvals <- dat$agg_indices
 	indvals[which(dat$use_indices!=1)] <- NA
 	n_indices <- dat$n_indices
@@ -2222,7 +2222,7 @@ plot.scaled.index.input <- function(mod, plot.colors)
 # Bubble plots of catch age comps (set is.catch.flag to False to plot Discard age comps)
 plot.age.comp.bubbles <- function(mod, type = "catch", ages, ages.lab, bubble.col = "#8c8c8caa", i=1)
 {
-  dat <- mod$env$data
+  dat <- mod$input$data
   years <- mod$years
   nyrs <- length(years)
   if(missing(ages)) ages <- 1:dat$n_ages
@@ -2281,7 +2281,7 @@ plot.waa <- function(mod,type="ssb",plot.colors,ind=1)
   if(type %in% c("ssb", "fleets")) years <- mod$years_full
   else years <- mod$years
   nyrs <- length(years)
-  dat <- mod$env$data
+  dat <- mod$input$data
   if(missing(plot.colors)) plot.colors <- wham_palette(dat$n_ages)
   point <- switch(type,
     ssb = dat$waa_pointer_ssb[ind],
@@ -2329,7 +2329,7 @@ plot.waa <- function(mod,type="ssb",plot.colors,ind=1)
 plot.maturity <- function(mod, ages.lab, plot.colors, stock = 1)
 {
   origpar <- graphics::par(no.readonly = TRUE)
-  dat <- mod$env$data
+  dat <- mod$input$data
   years <- mod$years
   n_years <- length(years)
   ages <- 1:dat$n_ages
@@ -2440,7 +2440,7 @@ get_P.fn <- function(time, age, year, stock, season, fleet_seasons, fleet_region
 
 #-------SSB/R -----------------------------
 # get_SPR <- function(mod){
-#   dat <- mod$env$data
+#   dat <- mod$input$data
 
 #   dat$fracyr_seasons, dat$spawn_seasons, dat$fleet_seasons, dat$fleet_regions, dat$can_move, dat$mig_type
 #   FAA, MAA, mu, L, )
@@ -2557,7 +2557,7 @@ plot.SPR.table <- function(mod, plot=TRUE)
   origpar <- graphics::par(no.readonly = TRUE)
   spr.targ.values <- seq(0.2, 0.8, 0.05)
 	n.spr <- length(spr.targ.values)
-  dat <- mod$env$data
+  dat <- mod$input$data
 	n_ages<- dat$n_ages
 	years <- mod$years
 	n_years <- length(years)
@@ -2657,7 +2657,7 @@ plot.annual.SPR.targets <- function(mod, do.tex = FALSE, do.png = FALSE, fontfam
   origpar <- graphics::par(no.readonly = TRUE)
   spr.targ.values <- seq(0.2, 0.5, by=0.1)
 	n.spr <- length(spr.targ.values)
-  dat <- mod$env$data
+  dat <- mod$input$data
   n_ages <- dat$n_ages
   years <- mod$years
   n_years <- length(years)
@@ -2757,7 +2757,7 @@ plot.annual.SPR.targets <- function(mod, do.tex = FALSE, do.png = FALSE, fontfam
 
 plot.SR.pred.line <- function(mod, ssb.units = "mt", SR.par.year, recruits.units = "thousands", scale.ssb = 1,
 	scale.recruits = 1, age.recruit = 1, plot.colors, stock = 1) {
-  dat <- mod$env$data
+  dat <- mod$input$data
   if(dat$recruit_model[stock] %in% (3:4)) {#B-H stock recruit function with alpha/beta, ecov effects and per-recruit inputs from last year
     if(class(mod$sdrep)[1] == "sdreport"){
       std <- summary(mod$sdrep)
@@ -2821,8 +2821,8 @@ kobe.plot <- function(mod, status.years=NULL, static = FALSE, msy = FALSE, singl
     status.years <- length(mod$years)
     if(length(mod$years_full)> status.years) status.years <- c(status.years, length(mod$years_full))
   }
-  n_stocks <- mod$env$data$n_stocks
-  percentSPR <- mod$env$data$percentSPR
+  n_stocks <- mod$input$data$n_stocks
+  percentSPR <- mod$input$data$percentSPR
   std <- summary(mod$sdrep, "report")
   inds <- list()
   inds$ssb <- which(rownames(std) == "log_SSB_all")
@@ -2850,11 +2850,11 @@ kobe.plot <- function(mod, status.years=NULL, static = FALSE, msy = FALSE, singl
     tcov <- cov[ind,ind]
     return(t(K) %*% tcov %*% K)
   })
-  if(mod$env$data$n_years_proj>0) { #check whether projecting at F40/FMSY because the ratio to status those years will be 1 and variance 0, but numerical accuracy might be an issue.
-    if(!msy) proj_F40 <- which(mod$env$data$proj_F_opt==3)
-    if(msy) proj_F40 <- which(mod$env$data$proj_F_opt==6)
+  if(mod$input$data$n_years_proj>0) { #check whether projecting at F40/FMSY because the ratio to status those years will be 1 and variance 0, but numerical accuracy might be an issue.
+    if(!msy) proj_F40 <- which(mod$input$data$proj_F_opt==3)
+    if(msy) proj_F40 <- which(mod$input$data$proj_F_opt==6)
     if(length(proj_F40)){
-      proj_F40 <- mod$env$data$n_years_model + proj_F40
+      proj_F40 <- mod$input$data$n_years_model + proj_F40
       proj_F40 <- which(status.years %in% proj_F40)
     }
     if(length(proj_F40)){
@@ -2955,8 +2955,8 @@ kobe.plot <- function(mod, status.years=NULL, static = FALSE, msy = FALSE, singl
 plot.FXSPR.annual <- function(mod, alpha = 0.05, status.years, max.x=NULL, max.y=NULL, do.tex = FALSE, do.png = FALSE, fontfam="", res = 72, od)
 {
   origpar <- graphics::par(no.readonly = TRUE)
-  percentSPR <- mod$env$data$percentSPR
-	n_ages <- mod$env$data$n_ages
+  percentSPR <- mod$input$data$percentSPR
+	n_ages <- mod$input$data$n_ages
   years_full <- mod$years_full
 	n_years_full <- length(years_full)
   years <- mod$years
@@ -2964,7 +2964,7 @@ plot.FXSPR.annual <- function(mod, alpha = 0.05, status.years, max.x=NULL, max.y
   if(missing(status.years)){
     status.years <- n_years
     status.lwd <- 1
-    if(mod$env$data$n_years_proj>0){
+    if(mod$input$data$n_years_proj>0){
       status.years <- c(status.years, n_years_full)
       status.lwd <- c(2,1)
     }
@@ -2996,10 +2996,10 @@ plot.FXSPR.annual <- function(mod, alpha = 0.05, status.years, max.x=NULL, max.y
     tcov <- cov[ind,ind]
     return(t(K) %*% tcov %*% K)
   })
-  if(mod$env$data$n_years_proj>0) { #check whether projecting at F40 because the ratio to status those years will be 1 and variance 0, but numerical accuracy might be an issue.
-    proj_F40 <- which(mod$env$data$proj_F_opt==3)
+  if(mod$input$data$n_years_proj>0) { #check whether projecting at F40 because the ratio to status those years will be 1 and variance 0, but numerical accuracy might be an issue.
+    proj_F40 <- which(mod$input$data$proj_F_opt==3)
     if(length(proj_F40)){
-      proj_F40 <- mod$env$data$n_years_model + proj_F40
+      proj_F40 <- mod$input$data$n_years_model + proj_F40
       log.rel.ssb.rel.F.cov[proj_F40] <- lapply(log.rel.ssb.rel.F.cov[proj_F40], function(x) {
         x[cbind(c(1,2,2),c(2,2,1))] <- 0
         return(x)
@@ -3038,7 +3038,7 @@ plot.FXSPR.annual <- function(mod, alpha = 0.05, status.years, max.x=NULL, max.y
         polyy <- polyy[!is.na(polyy)]
         graphics::polygon(polyx, polyy, col = tcol[p], border = tcol[p], lwd = 1)
       }
-      if(mod$env$data$n_years_proj>0) graphics::abline(v=utils::tail(years,1), lty=2, lwd=1)
+      if(mod$input$data$n_years_proj>0) graphics::abline(v=utils::tail(years,1), lty=2, lwd=1)
       if(i == 1) graphics::legend("topright", legend = c(mod$input$fleet_names, mod$input$region_names, "Total"), lty = 1, col = plot.colors, bty = "n")
       if(i == 3) {
         if(np[i] > 1) graphics::legend("topright", legend = c(mod$input$stock_names, "Total"), lty = 1, col = plot.colors, bty = "n")
@@ -3090,7 +3090,7 @@ plot.FXSPR.annual <- function(mod, alpha = 0.05, status.years, max.x=NULL, max.y
       graphics::polygon(polyx, polyy, col = tcol, border = tcol, lwd = 1)
       graphics::abline(h=1, lty = 2)
       graphics::abline(h=0.5, lty = 2, col = 'red')
-      if(mod$env$data$n_years_proj>0) graphics::abline(v=utils::tail(mod$years,1), lty=2, lwd=1)
+      if(mod$input$data$n_years_proj>0) graphics::abline(v=utils::tail(mod$years,1), lty=2, lwd=1)
     } else {
       plot(c(0, 1), c(0, 1), ann = F, bty = 'n', type = 'n', xaxt = 'n', yaxt = 'n')
       graphics::text(x = 0.5, y = 0.58, paste("Error in plot, all values are NaN"), cex = 1.6, col = "black")
@@ -3115,7 +3115,7 @@ plot.FXSPR.annual <- function(mod, alpha = 0.05, status.years, max.x=NULL, max.y
 plot.MSY.annual <- function(mod, alpha = 0.05, status.years, max.x=NULL, max.y=NULL, do.tex = FALSE, do.png = FALSE, fontfam="", res = 72, od)
 {
   origpar <- graphics::par(no.readonly = TRUE)
-  dat <- mod$env$data
+  dat <- mod$input$data
   n_ages <- dat$n_ages
   years <- mod$years
   n_years <- length(years)
@@ -3124,7 +3124,7 @@ plot.MSY.annual <- function(mod, alpha = 0.05, status.years, max.x=NULL, max.y=N
   if(missing(status.years)){
     status.years <- n_years
     status.lwd <- 1
-    if(mod$env$data$n_years_proj>0){
+    if(mod$input$data$n_years_proj>0){
       status.years <- c(status.years, n_years_full)
       status.lwd <- c(2,1)
     }
@@ -3155,10 +3155,10 @@ plot.MSY.annual <- function(mod, alpha = 0.05, status.years, max.x=NULL, max.y=N
 	    tcov <- cov[ind,ind]
 	    return(t(K) %*% tcov %*% K)
 	  })
-    if(mod$env$data$n_years_proj>0) { #check whether projecting at Fmsy because the ratio to status those years will be 1 and variance 0, but numerical accuracy might be an issue.
-      proj_Fmsy <- which(mod$env$data$proj_F_opt==6)
+    if(mod$input$data$n_years_proj>0) { #check whether projecting at Fmsy because the ratio to status those years will be 1 and variance 0, but numerical accuracy might be an issue.
+      proj_Fmsy <- which(mod$input$data$proj_F_opt==6)
       if(length(proj_Fmsy)){
-        proj_Fmsy <- mod$env$data$n_years_model + proj_Fmsy
+        proj_Fmsy <- mod$input$data$n_years_model + proj_Fmsy
         log.rel.ssb.rel.F.cov[proj_Fmsy] <- lapply(log.rel.ssb.rel.F.cov[proj_Fmsy], function(x) {
           x[cbind(c(1,2,2),c(2,2,1))] <- 0
           return(x)
@@ -3197,7 +3197,7 @@ plot.MSY.annual <- function(mod, alpha = 0.05, status.years, max.x=NULL, max.y=N
       not.na.ci <- !is.na(ci[,1])
 		  graphics::polygon(c(years_full[not.na.ci],rev(years_full[not.na.ci])), exp(c(ci[,1][not.na.ci],rev(ci[,2][not.na.ci]))), col = tcol, border = tcol, lwd = 1)
       # graphics::polygon(c(years_full,rev(years_full)), exp(c(ci[,1],rev(ci[,2]))), col = tcol, border = tcol, lwd = 1)
-      if(mod$env$data$n_years_proj>0) graphics::abline(v=utils::tail(years,1), lty=2, lwd=1)
+      if(mod$input$data$n_years_proj>0) graphics::abline(v=utils::tail(years,1), lty=2, lwd=1)
 		}
     title.text <- paste0("Annual inputs used in per recruit calculations")
     graphics::mtext(side = 3, outer = TRUE, title.text, line = 1)
@@ -3228,7 +3228,7 @@ plot.MSY.annual <- function(mod, alpha = 0.05, status.years, max.x=NULL, max.y=N
 	  graphics::polygon(c(years_full,rev(years_full)), exp(c(ci[,1],rev(ci[,2]))), col = tcol, border = "transparent", lwd = 1)
 	  graphics::abline(h=1, lty = 2)
 	  graphics::abline(h=0.5, lty = 2, col = 'red')
-    if(mod$env$data$n_years_proj>0) graphics::abline(v=utils::tail(years,1), lty=2, lwd=1)
+    if(mod$input$data$n_years_proj>0) graphics::abline(v=utils::tail(years,1), lty=2, lwd=1)
 
     rel.f.vals <- std[inds$full.f,1][1:n_years_full] - std[inds$FMSY,1][1:n_years_full]
     cv <- sapply(log.rel.ssb.rel.F.cov, function(x) return(sqrt(x[2,2])))
@@ -3248,7 +3248,7 @@ plot.MSY.annual <- function(mod, alpha = 0.05, status.years, max.x=NULL, max.y=N
     graphics::grid(col = grDevices::gray(0.7))
     graphics::polygon(c(years_full,rev(years_full)), exp(c(ci[,1],rev(ci[,2]))), col = tcol, border = tcol, lwd = 1)
 	  graphics::abline(h=1, lty = 2, col = 'red')
-    if(mod$env$data$n_years_proj>0) graphics::abline(v=utils::tail(years,1), lty=2, lwd=1)
+    if(mod$input$data$n_years_proj>0) graphics::abline(v=utils::tail(years,1), lty=2, lwd=1)
     title.text <- paste0("Annual inputs used in per recruit calculations")
     graphics::mtext(side = 3, outer = TRUE, title.text, line = 1)
     graphics::mtext(side = 1, outer = TRUE, "Year", line = 2, cex = 2)
@@ -3265,7 +3265,7 @@ plot.MSY.annual <- function(mod, alpha = 0.05, status.years, max.x=NULL, max.y=N
 plot.yield.curves <- function(mod, nyrs.ave = 5, plot=TRUE, do.tex = FALSE, do.png = FALSE, fontfam="", res = 72, od)
 {
   origpar <- graphics::par(no.readonly = TRUE)
-  dat <- mod$env$data
+  dat <- mod$input$data
 	n_ages <- dat$n_ages
   years <- mod$years
   n_years <- length(years)
@@ -3659,7 +3659,7 @@ plot_catch_at_age_consistency <- function(mod, do.tex = FALSE, do.png = FALSE, f
 {
 	# create plots of ages vs each other (correctly lagged) on log scale for catch by fleet
 	cat.corr <- list()
-  dat <- mod$env$data
+  dat <- mod$input$data
   rep <- mod$rep
   n_years <- length(mod$years)
   pattern <- "-| |\\#|/|:|\\?|<|>|\\|\\\\|\\*" #find -, or space, or #, or /, or :, or ?, or < or > or | or \\ or *
@@ -3705,7 +3705,7 @@ plot_catch_at_age_consistency <- function(mod, do.tex = FALSE, do.png = FALSE, f
 convert_survey_to_at_age <- function(mod)
 {
 	# takes West Coast style surveys and converts them to catch at age matrices
-  dat <- mod$env$data
+  dat <- mod$input$data
   rep <- mod$rep
 	index.mats <- list(ob = list(), pr = list())
 	weight.mat.counter <- 0
@@ -3780,7 +3780,7 @@ convert_survey_to_at_age <- function(mod)
 
 plot_index_at_age_consistency <- function(mod, do.tex = FALSE, do.png = FALSE, fontfam="", res = 72, od)
 {
-  dat <- mod$env$data
+  dat <- mod$input$data
   n_years <- length(mod$years)
 	# now loop through indices, check to make sure actually estimating proportions at age
 	# also need to use only the age range selected in the proportions
@@ -3879,7 +3879,7 @@ plot_catch_curves_for_catch <- function(mod, first.age=-999, do.tex = FALSE, do.
 	# create catch curve plots for catch by fleet
   origpar <- graphics::par(no.readonly = TRUE)
 	lastyr <- max(mod$years)
-  dat <- mod$env$data
+  dat <- mod$input$data
   rep <- mod$rep
   n_years <- length(mod$years)
 	cohort <- (min(mod$years) - dat$n_ages-1):(lastyr+dat$n_ages-1)
@@ -3991,7 +3991,7 @@ plot_catch_curves_for_index <- function(mod, first.age=-999, do.tex = FALSE, do.
 	# create catch curve plots for each west coast style index
   origpar <- graphics::par(no.readonly = TRUE)
   lastyr <- max(mod$years)
-  dat <- mod$env$data
+  dat <- mod$input$data
   rep <- mod$rep
   ages <- 1:dat$n_ages
   n_ages <- dat$n_ages
@@ -4104,7 +4104,7 @@ plot_catch_curves_for_index <- function(mod, first.age=-999, do.tex = FALSE, do.
 #-------------------------------------------------------------------------------
 plot.ecov.diagnostic <- function(mod, use.i, plot.pad = FALSE, do.tex = FALSE, do.png = FALSE, fontfam="", od){
   origpar <- graphics::par(no.readonly = TRUE)
-  dat <- mod$env$data
+  dat <- mod$input$data
   ecov.pred <- mod$rep$Ecov_x
   ecov.obs <- dat$Ecov_obs[1:dat$n_years_Ecov,,drop=F]
   
@@ -4178,7 +4178,7 @@ plot.ecov.diagnostic <- function(mod, use.i, plot.pad = FALSE, do.tex = FALSE, d
 #-------------------------------------------------------------------------------
 # 2D tile plot by age and year (e.g. selAA, MAA)
 plot.tile.age.year <- function(mod, type="selAA", do.tex = FALSE, do.png = FALSE, fontfam="", od){
-  dat <- mod$env$data
+  dat <- mod$input$data
   rep <- mod$rep
   years <- mod$years
   n_years <- length(years)
@@ -4260,7 +4260,7 @@ plot.tile.age.year <- function(mod, type="selAA", do.tex = FALSE, do.png = FALSE
 
   # MAA
   if(type=="MAA"){ 
-    if(mod$env$data$n_years_proj>0){
+    if(mod$input$data$n_years_proj>0){
       years_full <- mod$years_full
     } else {
       years_full <- years
@@ -4271,7 +4271,7 @@ plot.tile.age.year <- function(mod, type="selAA", do.tex = FALSE, do.png = FALSE
     # sfns <- chartr(" ", "_", mod$input$stock_names)
     # rfns <- chartr(" ", "_", mod$input$region_names)
     df.plot <- data.frame(Stock = character(), Region = character(), Year = integer(), Age = integer(), Deviation = numeric())
-    for(s in 1:mod$env$data$n_stocks) for(r in 1:mod$env$data$n_regions){
+    for(s in 1:mod$input$data$n_stocks) for(r in 1:mod$input$data$n_regions){
       df.MAA <- as.data.frame(rep$MAA[s,r,,])
       colnames(df.MAA) <- paste0("Age_",1:n_ages)
       df.MAA <- cbind.data.frame(Stock = mod$input$stock_names[s], Region = mod$input$region_names[r], Year = years_full, df.MAA)
@@ -4312,20 +4312,20 @@ plot.tile.age.year <- function(mod, type="selAA", do.tex = FALSE, do.png = FALSE
       ggplot2::facet_grid(Stock~Region, labeller = ggplot2::label_both) +
       ggplot2::ggtitle("MAA") + ggplot2::theme(plot.title = ggplot2::element_text(hjust = 0.5)) +
       wham_fill_scale()
-      if(mod$env$data$n_years_proj>0) plt  <- plt + ggplot2::geom_vline(xintercept = utils::tail(years,1), linetype = 2)
+      if(mod$input$data$n_years_proj>0) plt  <- plt + ggplot2::geom_vline(xintercept = utils::tail(years,1), linetype = 2)
       print(plt)
     if(do.tex | do.png) grDevices::dev.off()
   }
 
   # NAA_devs
   if(type=="NAA_devs"){ 
-    if(mod$env$data$n_years_proj>0){
+    if(mod$input$data$n_years_proj>0){
       years_full <- mod$years_full
     } else {
       years_full <- years
     }
     df.plot <- data.frame(Stock = character(), Region = character(), Year = integer(), Age = integer(), Deviation = numeric())
-    for(s in 1:mod$env$data$n_stocks) for(r in 1:mod$env$data$n_regions){
+    for(s in 1:mod$input$data$n_stocks) for(r in 1:mod$input$data$n_regions){
       df.NAA <- as.data.frame(rep$NAA_devs[s,r,,])
       colnames(df.NAA) <- paste0("Age_",1:n_ages)
       df.NAA <- cbind.data.frame(Stock = mod$input$stock_names[s], Region = mod$input$region_names[r], Year = years_full, df.NAA)
@@ -4368,7 +4368,7 @@ plot.tile.age.year <- function(mod, type="selAA", do.tex = FALSE, do.png = FALSE
         ggplot2::facet_grid(Stock~Region, labeller = ggplot2::label_both) +
         ggplot2::ggtitle("NAA deviations") + ggplot2::theme(plot.title = ggplot2::element_text(hjust = 0.5)) +
         wham_fill_scale(midpoint = 0, limits = c(-dev.limit, dev.limit))
-      if(mod$env$data$n_years_proj>0) plt  <- plt + ggplot2::geom_vline(xintercept = utils::tail(years,1), linetype = 2)
+      if(mod$input$data$n_years_proj>0) plt  <- plt + ggplot2::geom_vline(xintercept = utils::tail(years,1), linetype = 2)
       print(plt)
     if(do.tex | do.png) grDevices::dev.off()
   }
@@ -4438,7 +4438,7 @@ plot_q <- function(mod, do.tex = F, do.png = F, fontfam = '', od){
       graphics::polygon(c(mod$years,rev(mod$years)), c(q_lo[,i],rev(q_hi[,i])), col=grDevices::adjustcolor(pal[i], alpha.f=0.4), border = "transparent")
     }
   }
-  leg <- paste0(mod$input$index_names, ifelse(model$input$data$n_regions>1, paste0(" ", mod$input$region_names[mod$input$data$index_regions]), ""))
+  leg <- paste0(mod$input$index_names, ifelse(mod$input$data$n_regions>1, paste0(" ", mod$input$region_names[mod$input$data$index_regions]), ""))
   graphics::legend("right", legend = leg, col = pal, lty = 1, xpd = NA, inset = c(-0.5,0), bty = "n", lwd = 2)
   if(do.tex | do.png) grDevices::dev.off() else graphics::par(origpar)
 }
