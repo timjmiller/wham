@@ -117,7 +117,7 @@ vector<Type> rmvnorm(vector<Type> mu, vector<Type> sig_pars, vector<int> ages, i
 }
 
 template <class Type>
-vector<Type> rmvnorm(vector<Type> p,  vector<Type> sig_pars, vector<int> ages, int Sigma_model, 
+vector<Type> rmvnorm_for_logistic_normal(vector<Type> p,  vector<Type> sig_pars, vector<int> ages, int Sigma_model, 
   int do_mult, int pool0)
 {
   //NB: this simulates a MVN rv with mean defined by logit-normal proportions at age. 
@@ -147,8 +147,10 @@ vector<Type> rmvnorm(vector<Type> p,  vector<Type> sig_pars, vector<int> ages, i
   } else { //additive
     mu = mu - log(p_pos(p_pos.size()-1));
   }
-
-  vector<Type> x = rmvnorm(mu, sig_pars, ages, Sigma_model);
+  vector<Type> y = rmvnorm(mu, sig_pars, ages, Sigma_model);
+  vector<Type> x(ages.size());
+  for(int a = 0; a < ages.size()-1; a++) x(a) = y(a);
+  x(ages.size()-1) = Type(NA_REAL);
   return x;
 }
 
@@ -339,15 +341,15 @@ vector<Type> sim_acomp(vector<Type> paa_pred, Type Neff, vector<int> ages, int a
   }
   if(age_comp_model == 5) { //logistic-normal, miss0
     age_comp_pars(0) -= 0.5*log(Neff); //an adjustment for interannual variation in sampling effort
-    obs = rmvnorm(p, age_comp_pars, ages, 1, 0, 0); //1,0,0: Sigma diagonal, additive transformation, missing 0s 
+    obs = rmvnorm_for_logistic_normal(p, age_comp_pars, ages, 1, 0, 0); //1,0,0: Sigma diagonal, additive transformation, missing 0s 
   }
   if(age_comp_model == 6) { //logistic-normal, ar1 cor, miss0
     age_comp_pars(0) -= 0.5*log(Neff); //an adjustment for interannual variation in sampling effort
-    obs = rmvnorm(p, age_comp_pars, ages, 2, 0, 0); //2,0,0: Sigma AR1 cor, additive transformation, missing 0s 
+    obs = rmvnorm_for_logistic_normal(p, age_comp_pars, ages, 2, 0, 0); //2,0,0: Sigma AR1 cor, additive transformation, missing 0s 
   }
   if(age_comp_model == 7) { //logistic-normal, pool0
     age_comp_pars(0) -= 0.5*log(Neff); //an adjustment for interannual variation in sampling effort
-    obs = rmvnorm(p, age_comp_pars, ages, 1, 0, 1); //1,0,1: Sigma diagonal, additive transformation, pooling 0s 
+    obs = rmvnorm_for_logistic_normal(p, age_comp_pars, ages, 1, 0, 1); //1,0,1: Sigma diagonal, additive transformation, pooling 0s 
   }
   if(age_comp_model == 8) 
   {
