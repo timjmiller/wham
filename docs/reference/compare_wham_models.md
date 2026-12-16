@@ -6838,6 +6838,6 @@ res <- compare_wham_models(list(m1=m1, m2=m2), fdir = tempdir(check=TRUE))
 #> Making HTML document.
 #> Opening HTML document in your default web-browser.
 #> HTML document is 
-#> C:\Users\TIMOTH~1.MIL\AppData\Local\Temp\RtmpyUc3Fp/compare_png/compare_model_figs.html
+#> C:\Users\TIMOTH~1.MIL\AppData\Local\Temp\RtmpkrQqb5/compare_png/compare_model_figs.html
 # }
 ```

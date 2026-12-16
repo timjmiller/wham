@@ -168,7 +168,7 @@ plot_wham_output <- function(mod, dir.main = getwd(), out.type = 'html', res = 7
 
     # PDF reference points -----------------
     grDevices::cairo_pdf(filename=file.path(dir.main, "ref_points.pdf"), family = fontfam, height = 10, width = 10, onefile = TRUE)
-    if(mod$env$data$n_stocks == 1 & mod$env$data$n_regions == 1){
+    if(mod$env$data$n_stocks == 1 && mod$env$data$n_regions == 1 && mod$env$data$n_seasons == 1){
       plot.SPR.table(mod, plot=TRUE)
       plot.SPR.table(mod, plot=FALSE)
       plot.annual.SPR.targets(mod)
@@ -384,7 +384,7 @@ plot_wham_output <- function(mod, dir.main = getwd(), out.type = 'html', res = 7
     dir.refpts <- file.path(dir.plots, "ref_points")
     dir.create(dir.refpts, showWarnings = FALSE)
     
-    if(mod$env$data$n_stocks ==1 & mod$env$data$n_regions == 1) {
+    if(mod$env$data$n_stocks == 1 && mod$env$data$n_regions == 1 && mod$env$data$n_seasons == 1){
       grDevices::png(file.path(dir.refpts,"SPR_targets_ave_plot.png"),width=10,height=10,units="in",res=res,family=fontfam)
       plot.SPR.table(mod, plot=TRUE)
       grDevices::dev.off()

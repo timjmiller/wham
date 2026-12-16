@@ -1,4 +1,4 @@
-wham 2.1.0.9014 (2026-11-25)
+wham 2.1.0.9015 (2026-12-01)
 =========================
 
 ### Minor improvements
@@ -10,6 +10,7 @@ wham 2.1.0.9014 (2026-11-25)
 * (2.1.0.9005) added greater tab structure to improve organization of plots in html files produced with plot_wham_output. [23150ef](https://github.com/timjmiller/wham/commit/23150efbd02aefea69000c958d7f3594744017fe)
 
 ### Bug fixes
+* (2.1.0.9015) fix bug in timing of spawning and indices when there are multiple seasons and ASAP dat files are not used. [3c486ba](https://github.com/timjmiller/wham/commit/3c486bad95a25ff7e7c5a7296fa9add52abf8bda)
 * (2.1.0.9014) fix bug in years to use in averaging M for static BRPs, bug in allometric M parameter b random effects configuration and documentation of intial NAA modeling options. [75b1fdd](https://github.com/timjmiller/wham/commit/75b1fdda54c24d9a776b506b23c99ebe2401e2e7)
 * (2.1.0.9012) fix some bugs in vignettes. [PR 101](https://github.com/timjmiller/wham/pull/101)
 * (2.1.0.9012) Change to minimize Eigen namespace usage per TMB issue 417. [e63ea63](https://github.com/timjmiller/wham/commit/e63ea63cad9a08acc67f74ac28cd385dd2220a77)
