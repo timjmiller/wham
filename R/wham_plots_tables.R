@@ -987,8 +987,8 @@ plot.all.stdresids.fn <- function(mod, do.tex = FALSE, do.png = FALSE, fontfam =
   log_index_resid.hi[] <- log_index_resid + stats::qnorm(0.975)*mod$input$data$agg_index_cv
 
   if(class(mod$sdrep)[1] == "sdreport"){
-    temp <- list(as.list(mod$sdrep, what = "Est", report = T),
-      as.list(mod$sdrep, what = "Std", report = T))
+    temp <- list(as.list(mod$sdrep, what = "Est", report = TRUE),
+      as.list(mod$sdrep, what = "Std", report = TRUE))
       if(!is.null(temp[[1]]$log_index_resid)){
         log_index_resid[] <- temp[[1]]$log_index_resid
         log_index_resid.lo[] <- log_index_resid - stats::qnorm(0.975)*temp[[2]]$log_index_resid
@@ -1151,7 +1151,7 @@ plot.agg.obs.4.panel <- function(mod, type = "catch", do.tex = FALSE, do.png = F
 		if(do.tex) grDevices::cairo_pdf(file.path(od, paste0(file_name_type_text, series.name.fn,".pdf")), family = fontfam, height = 10, width = 10)
     if(do.png) grDevices::png(filename = file.path(od, paste0(file_name_type_text,series.name.fn,'.png')), width = 10*144, height = 10*144, res = 144, pointsize = 12, family = fontfam)
     graphics::par(mar=c(4,4,3,2), oma=c(1,1,1,1), mfrow=c(2,2))
-		plot(years_full, pred[,i], col=plot.colors[i], lwd=2, type='l', xlab="Year", ylab=ifelse(type == "catch", "Total Catch", "Index"),
+		plot(years_full[1:nrow(pred)], pred[,i], col=plot.colors[i], lwd=2, type='l', xlab="Year", ylab=ifelse(type == "catch", "Total Catch", "Index"),
 			ylim=c(0, 1.1*max(c(obs[,i],pred[,i]))))
     graphics::points(years, obs[,i], col=plot.colors[i], pch=1)
     if(n_series == 1){
@@ -1161,7 +1161,7 @@ plot.agg.obs.4.panel <- function(mod, type = "catch", do.tex = FALSE, do.png = F
     }
 		log.ob.min <- log(obs[,i])-1.96*sd[,i]
 		log.ob.max <- log(obs[,i])+1.96*sd[,i]
-		plot(years_full, log(pred[,i]), col=plot.colors[i], lwd=2, type='l', xlab="Year", ylab=ifelse(type == "catch", "Log(Total Catch)", "Log(Index)"),
+		plot(years_full[1:nrow(pred)], log(pred[,i]), col=plot.colors[i], lwd=2, type='l', xlab="Year", ylab=ifelse(type == "catch", "Log(Total Catch)", "Log(Index)"),
 			ylim=c(min(log.ob.min,log(pred[,i]), na.rm=T), 1.1*max(log.ob.max,log(pred[,i]), na.rm=T)))
 		graphics::points(years, log(obs[,i]), pch=1, col=plot.colors[i])
     if(n_series == 1) graphics::abline(v=tail(years,1), lty=2, lwd=1)
