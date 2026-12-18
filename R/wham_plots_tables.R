@@ -1090,6 +1090,7 @@ plot.agg.obs.4.panel <- function(mod, type = "catch", do.tex = FALSE, do.png = F
     n_series <- dat$n_fleets
     model <- dat$catch_model
     obs_pos <- dat$catch_pos
+    use_obs <- dat$use_agg_catch
     nll_pars <- rep$catch_annual_pars
     obs <- dat$agg_catch
     series_names <- mod$input$fleet_names
@@ -1102,6 +1103,7 @@ plot.agg.obs.4.panel <- function(mod, type = "catch", do.tex = FALSE, do.png = F
     n_series <- dat$n_indices
     model <- dat$index_model
     obs_pos <- dat$index_pos
+    use_obs <- dat$use_indices
     nll_pars <- rep$index_annual_pars
     obs <- dat$agg_indices
     series_names <- mod$input$index_names
@@ -1110,34 +1112,52 @@ plot.agg.obs.4.panel <- function(mod, type = "catch", do.tex = FALSE, do.png = F
   }
 
   std_logres <- sd <- matrix(NA, length(years), n_series)
-  
-  indy <- which(model %in% c(1:2,9:10))
-  indx <- which(as.logical(obs_pos[,indy]))
-  sd[,indy][indx] <- sqrt(exp(nll_pars[indy,,2][indx]^2) - 1) #delta-method approx for SD(log(x)) = SD(x)/x = CV = sqrt(exp(sigma^2) - 1)
-  std_logres[,indy][indx] <- (log(obs[,indy]) - log_pred[,indy])[indx]/sd
-  
-  indy <- which(model %in% c(3:4, 11:12)) #gamma
-  indx <- which(as.logical(obs_pos[,indy]))
-  sd[,indy][indx] <- 1/sqrt(nll_pars[indy,,2][indx]^2) #delta-method approx for SD(log(x)) = SD(x)/x = CV = 1/sqrt(alpha)
-  std_logres[,indy][indx] <-  (log(obs[,indy]) - log_pred[,indy])[indx]/sd
-  
-  indy <- which(model %in% c(5, 13)) #gengamma
-  indx <- which(as.logical(obs_pos[,indy]))
-  nu <- nll_pars[indy,,3][indx]
-  sigma <- nll_pars[indy,,2][indx]
-  theta <- 1/(sigma^2 * nu^2)
-  sd[,indy][indx] <- gamma(theta)*gamma(theta + 2/nu)/gamma(theta + 1/nu) -1 #delta-method approx for SD(log(x)) = SD(x)/x = CV
-  std_logres[,indy][indx] <-  (log(obs[,indy]) - log_pred[,indy])[indx]/sd
+  for(i in 1:n_series){
+    indx <- which(as.logical(obs_pos[,i]) & as.logical(use_obs[,i]))
+    if(model[i]  %in% c(1:2,9:10)){
+      sd[indx,i] <- sqrt(exp(nll_pars[i,indx,2]^2) - 1) #delta-method approx for SD(log(x)) = SD(x)/x = CV = sqrt(exp(sigma^2) - 1)
+    }
+    if(model[i] %in% c(3:4, 11:12)) {#gamma
+      sd[indx,i] <- 1/sqrt(nll_pars[i,indx,2]^2) #delta-method approx for SD(log(x)) = SD(x)/x = CV = 1/sqrt(alpha)
+    }  
+    if(model[i] %in% c(5, 13)) {#gengamma
+      nu <- nll_pars[i,indx,3]
+      sigma <- nll_pars[i,indx,2]
+      theta <- 1/(sigma^2 * nu^2)
+      sd[indx,i] <- gamma(theta)*gamma(theta + 2/nu)/gamma(theta + 1/nu) -1 #delta-method approx for SD(log(x)) = SD(x)/x = CV
+    }      
 
-  indy <- which(model %in% c(6:8)) #tweedie
-  indx <- which(as.logical(obs_pos[,indy]))
-  mu <- nll_pars[indy,,1][indx]
-  phi <- nll_pars[indy,,2][indx]
-  p <- nll_pars[indy,,3][indx]
-  V <- mu^p * phi
-  p0 <- exp(-(mu^(2-p))/(phi*(2-p)))
-  sd[,indy][indx] <- sqrt((1-p0)*V/(mu^2) - p0) #V = (CV+^2 + p0)*(mu^2)/(1-p0) -> CV+ = SD here.
-  std_logres[,indy][indx] <-  (log(obs[,indy]) - log_pred[,indy])[indx]/sd
+    if(model[i] %in% c(6:8)) {#tweedie
+      mu <- nll_pars[i,indx,1]
+      phi <- nll_pars[i,indx,2]
+      p <- nll_pars[i,indx,3]
+      V <- mu^p * phi
+      p0 <- exp(-(mu^(2-p))/(phi*(2-p)))
+      sd[indx,i] <- sqrt((1-p0)*V/(mu^2) - p0) #V = (CV+^2 + p0)*(mu^2)/(1-p0) -> CV+ = SD here.
+    }
+    std_logres[indx,i] <- ((log(obs[indx,i]) - log_pred[indx,i])/sd[indx,i])
+  }
+    # indy <- which(model %in% c(3:4, 11:12)) #gamma
+    # # indx <- which(as.logical(obs_pos[,indy]) & as.logical(use_obs[,indy]))
+    # std_logres[indx,indy] <- ((log(obs) - log_pred)/sd)[indx,indy]
+    
+    # indy <- which(model %in% c(5, 13)) #gengamma
+    # indx <- which(as.logical(obs_pos[,indy]) & as.logical(use_obs[,indy]))
+    # nu <- nll_pars[indy,indx,3]
+    # sigma <- nll_pars[indy,indx,2]
+    # theta <- 1/(sigma^2 * nu^2)
+    # sd[indx,indy] <- gamma(theta)*gamma(theta + 2/nu)/gamma(theta + 1/nu) -1 #delta-method approx for SD(log(x)) = SD(x)/x = CV
+    # std_logres[indx,indy] <- ((log(obs) - log_pred)/sd)[indx,indy]
+
+    # indy <- which(model %in% c(6:8)) #tweedie
+    # indx <- which(as.logical(obs_pos[,indy]) & as.logical(use_obs[,indy]))
+    # mu <- nll_pars[indy,indx,1]
+    # phi <- nll_pars[indy,indx,2]
+    # p <- nll_pars[indy,indx,3]
+    # V <- mu^p * phi
+    # p0 <- exp(-(mu^(2-p))/(phi*(2-p)))
+    # sd[indx,indy] <- sqrt((1-p0)*V/(mu^2) - p0) #V = (CV+^2 + p0)*(mu^2)/(1-p0) -> CV+ = SD here.
+    # std_logres[indx,indy] <- ((log(obs) - log_pred)/sd)[indx,indy]
   
   if(!missing(use.i)) series <- use.i
   else series <- 1:n_series
@@ -1146,30 +1166,32 @@ plot.agg.obs.4.panel <- function(mod, type = "catch", do.tex = FALSE, do.png = F
   ffns <- gsub(pattern, "_", series_names)
   rfns <- gsub(pattern, "_", mod$input$region_names)
 	for (i in series) {
+    ind <- which(as.logical(obs_pos[,i]) & as.logical(use_obs[,i]))
     series.name.fn <- paste0(ffns[i], "_", rfns[series_regions[i]])
     series.name.plt <- paste0(series_names[i], " in ", mod$input$region_names[series_regions[i]])
 		if(do.tex) grDevices::cairo_pdf(file.path(od, paste0(file_name_type_text, series.name.fn,".pdf")), family = fontfam, height = 10, width = 10)
     if(do.png) grDevices::png(filename = file.path(od, paste0(file_name_type_text,series.name.fn,'.png')), width = 10*144, height = 10*144, res = 144, pointsize = 12, family = fontfam)
     graphics::par(mar=c(4,4,3,2), oma=c(1,1,1,1), mfrow=c(2,2))
 		plot(years_full[1:nrow(pred)], pred[,i], col=plot.colors[i], lwd=2, type='l', xlab="Year", ylab=ifelse(type == "catch", "Total Catch", "Index"),
-			ylim=c(0, 1.1*max(c(obs[,i],pred[,i]))))
-    graphics::points(years, obs[,i], col=plot.colors[i], pch=1)
+			ylim=c(0, 1.1*max(c(obs[,i],pred[,i]))), xlim = range(years_full[1:nrow(pred)]))
+    graphics::points(years[ind], obs[ind,i], col=plot.colors[i], pch=1)
     if(n_series == 1){
       if(length(years_full) > length(years)){
         graphics::abline(v=utils::tail(years,1), lty=2, lwd=1)
       }
     }
-		log.ob.min <- log(obs[,i])-1.96*sd[,i]
-		log.ob.max <- log(obs[,i])+1.96*sd[,i]
+    ind <- which(as.logical(obs_pos[,i]) & as.logical(use_obs[,i]))
+		log.ob.min <- log(obs[ind,i])-1.96*sd[ind,i]
+		log.ob.max <- log(obs[ind,i])+1.96*sd[ind,i]
 		plot(years_full[1:nrow(pred)], log(pred[,i]), col=plot.colors[i], lwd=2, type='l', xlab="Year", ylab=ifelse(type == "catch", "Log(Total Catch)", "Log(Index)"),
-			ylim=c(min(log.ob.min,log(pred[,i]), na.rm=T), 1.1*max(log.ob.max,log(pred[,i]), na.rm=T)))
-		graphics::points(years, log(obs[,i]), pch=1, col=plot.colors[i])
+			ylim=c(min(log.ob.min,log(pred[,i]), na.rm=T), 1.1*max(log.ob.max,log(pred[,i]), na.rm=T)), xlim = range(years_full[1:nrow(pred)]))
+		graphics::points(years[ind], log(obs[ind,i]), pch=1, col=plot.colors[i])
     if(n_series == 1) graphics::abline(v=tail(years,1), lty=2, lwd=1)
-		graphics::arrows(years, log.ob.min, years, log.ob.max, length=0)
+		graphics::arrows(years[ind], log.ob.min, years[ind], log.ob.max, length=0, col = plot.colors[i])
 		graphics::title(series.name.plt, outer=T, line=-1)
-		plot(years, std_logres[,i], type='h', lwd=2, col=plot.colors[i], xlab="Year", ylab="Log-scale Std. Residual")
+		plot(years[ind], std_logres[ind,i], type='h', lwd=2, col=plot.colors[i], xlab="Year", ylab="Log-scale Std. Residual", range(years_full[1:nrow(pred)]))
 		graphics::abline(h=0)
-		graphics::hist(std_logres[,i], plot=T, xlab="Std. Residual", ylab="Proportion", freq=F, main=NULL)
+		graphics::hist(std_logres[ind,i], plot=T, xlab="Std. Residual", ylab="Proportion", freq=F, main=NULL, col = plot.colors[i])
     if(do.tex | do.png) grDevices::dev.off() else graphics::par(origpar)
 	}
 }
