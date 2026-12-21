@@ -141,7 +141,7 @@ We specify the options for modeling natural mortality by including an optional l
 
 - `$initial_means`: an array of initial/mean  M parameters  (n_stocks x n_regions x n_ages). If `NULL`, initial mean M-at-age values are taken from the first row of the MAA matrix in the ASAP data file(s).
 
-- `$means_map`: an array of integers (n_stocks x n_regions x n_ages) of that distinguishes which mean parameters to estimate and whether any should have the same value. In all models we have 1 stock and 1 region and 6 ages. So to estimate different M for each age we set: `$means_map = array(1:6, dim = c(1,1,6))`. If `NULL`, $M$ at all ages is fixed at `M$initial_means` (if not `NULL`) or row 1 of the MAA matrix from the ASAP file(s) (if `M$initial_means = NULL`).
+- `$means_map`: an array of integers (n_stocks x n_regions x n_ages) that distinguishes which mean parameters to estimate and whether any should have the same value. In all models we have 1 stock and 1 region and 6 ages. So to estimate different M for each age we set: `$means_map = array(1:6, dim = c(1,1,6))`. If `NULL`, $M$ at all ages is fixed at `M$initial_means` (if not `NULL`) or row 1 of the MAA matrix from the ASAP file(s) (if `M$initial_means = NULL`).
 
 For example, to fit model `m1`, fix $M_a$ at values in ASAP file:
 
