@@ -75,7 +75,7 @@
 #' path_to_examples <- system.file("extdata", package="wham")
 #' asap3 <- read_asap3_dat(file.path(path_to_examples,"ex1_SNEMAYT.dat"))
 #' input <- prepare_wham_input(asap3)
-#' input <- set_agg_obs_model(input, age_comp = "gamma-2") #no longer lognormal
+#' input <- set_agg_obs_model(input, agg_obs_model = list(obs_model = "gamma-2")) #no longer lognormal
 #' }
 #'
 #' @export
@@ -107,24 +107,24 @@ set_agg_obs_model <- function(input, agg_obs_model)
   n <- c(fleet = data$n_fleets, index = data$n_indices)
   agg_obs <- list(fleet = data$agg_catch, index = data$agg_indices)
 
-  agg_obs_model = list(fleet = rep(1,n[1]), index = rep(1,n[2]))
+  obs_mods <- list(fleet = rep(1,n[1]), index = rep(1,n[2]))
   input$log$agg_obs_model <- list()
   if(!is.null(agg_obs_model$obs_model)){
     if(is.character(agg_obs_model$obs_model) & length(agg_obs_model$obs_model)==1){ # all use the same model
       themod <- match(agg_obs_model$obs_model, all_models)
       if(is.na(themod)) stop(paste0("agg_obs_model$obs_model option: ", themod, " not recognized. See ?set_agg_obs_model."))
-      for(i in lnms) agg_obs_model[[i]] <- rep(themod, n[i])
+      for(i in lnms) obs_mods[[i]] <- rep(themod, n[i])
     } else {
       if(!(is.list(agg_obs_model[["obs_model"]]) & (length(agg_obs_model[["obs_model"]]) == 2) & all(names(agg_obs_model[["obs_model"]]) %in% lnms))) stop("agg_obs_model$obs_model must be either be a character or a named ('fleet','index') list of length 2.")
       for(i in lnms){
         themods <- match(agg_obs_model[["obs_model"]][[i]], all_models)
         if(length(themods) != n[i]) stop(paste0("agg_obs_model$obs_model$",i, " must have length = the number of ", i, "."))
         if(any(is.na(themods))) stop(paste0("agg_obs_model$obs_model$", i, " option not recognized. See ?set_agg_obs_model for available options."))
-        agg_obs_model[[i]] <- themods
+        obs_mods[[i]] <- themods
       }
     }
   }
-  data[c("catch_model","index_model")] <- agg_obs_model[lnms]
+  data[c("catch_model","index_model")] <- obs_mods[lnms]
 
   input$log$agg_obs_model <- c(input$log$agg_obs_model, paste0("Fleet aggregate observation models are:\n",
     paste0("Fleet ", 1:data$n_fleets, ": ", all_models[data$catch_model], collapse = "\n"), "\n\n")
@@ -145,7 +145,7 @@ set_agg_obs_model <- function(input, agg_obs_model)
     for(i in lnms) {
       if(length(lambda_mods[[i]]) != n[i]) stop(paste0("agg_obs_model$lambda_model$", i, "must have length equal to the number of fleets."))
       for(j in 1:n[i]){
-        if(agg_obs_model[[i]][j] %in% 8:13) { #if specified models doesn't use lambda, then don't worry about it.
+        if(obs_mods[[i]][j] %in% 8:13) { #if specified models doesn't use lambda, then don't worry about it.
           if(!any(sapply(lambda_opts, grepl, x=lambda_mods[[i]][j]))) stop("agg_obs_model$lambda_model$", i, "[", j, "] must include characters '0', 'P', or 'E'")
         }
       }
@@ -186,14 +186,14 @@ set_agg_obs_model <- function(input, agg_obs_model)
   
   #first, fix any unused lambda parameters to 0 aand then only use obs_par_val if lambda_model says to use them.
   for(i in lnms) for(j in 1:n[i]) {
-    if(agg_obs_model[[i]][j] == 6) agg_par_vals[[i]][j,1] <- log(0.01/(0.99)) #Good to start at a very low alpha to allow lambda to be determined in internal Newton methods
-    if(agg_obs_model[[i]][j] == 7) agg_par_vals[[i]][j,1] <- log(0.99/(0.01)) #Good to start at a very large beta fraction to allow lambda to be determined in internal Newton methods
-    if(agg_obs_model[[i]][j] %in% 8:13){
+    if(obs_mods[[i]][j] == 6) agg_par_vals[[i]][j,1] <- log(0.01/(0.99)) #Good to start at a very low alpha to allow lambda to be determined in internal Newton methods
+    if(obs_mods[[i]][j] == 7) agg_par_vals[[i]][j,1] <- log(0.99/(0.01)) #Good to start at a very large beta fraction to allow lambda to be determined in internal Newton methods
+    if(obs_mods[[i]][j] %in% 8:13){
       #which not specified to be estimated? Only beta_0 by default
       ind <- 1+which(!sapply(lambda_opts, grepl, x=lambda_mods[[i]][j])[2:3]) #TRUE if not used. 1 + integer(0) = integer(0)      
       #2nd and 3rd pars for CPG-lambda: model 8
       #3rd and 4th pars for delta-x: models 9:13
-      if(agg_obs_model[[i]][j] %in% 9:13) ind <- ind + 1
+      if(obs_mods[[i]][j] %in% 9:13) ind <- ind + 1
       agg_par_vals[[i]][j,ind] <- -1e10  #exp(val) ~ 0, essentially no effect when not estimated
     }
   }
@@ -205,19 +205,19 @@ set_agg_obs_model <- function(input, agg_obs_model)
       if(!(is.list(agg_obs_model[["obs_par_val"]][[i]]) & (length(agg_obs_model[["obs_par_val"]][[i]]) != n[i]))) stop(paste0("agg_obs_model$obs_par_val$",i, " must be a list of length = number of ", i, "."))
       for(j in 1:n[i]) {
         par_vals <- agg_obs_model[["obs_par_val"]][[i]][[j]]
-        if(agg_obs_model[[i]][j] %in% 1:7){
-          if(length(par_vals) != 1) stop(paste0("agg_obs_model$obs_par_val$",i, "[[", j, "]] must be a single value for model ", all_mods[agg_obs_model[[i]][j]],"."))
-          if(agg_obs_model[[i]][j] < 7) {
-            if(0>par_vals[1]) stop(paste0("agg_obs_model$obs_par_val$",i, "[[", j, "]] must be a single value > 0 for model ", all_mods[agg_obs_model[[i]][j]],"."))
+        if(obs_mods[[i]][j] %in% 1:7){
+          if(length(par_vals) != 1) stop(paste0("agg_obs_model$obs_par_val$",i, "[[", j, "]] must be a single value for model ", all_mods[obs_mods[[i]][j]],"."))
+          if(obs_mods[[i]][j] < 7) {
+            if(0>par_vals[1]) stop(paste0("agg_obs_model$obs_par_val$",i, "[[", j, "]] must be a single value > 0 for model ", all_mods[obs_mods[[i]][j]],"."))
             agg_par_vals[[i]][j,1] <- log(par_vals[1])
           }
-          if(agg_obs_model[[i]][j] == 7) {
-            if(0>par_vals[1] | par_vals[1]>1) stop(paste0("agg_obs_model$obs_par_val$",i, "[[", j, "]] must be a single value between 0 and 1 for model ", all_mods[agg_obs_model[[i]][j]],"."))
+          if(obs_mods[[i]][j] == 7) {
+            if(0>par_vals[1] | par_vals[1]>1) stop(paste0("agg_obs_model$obs_par_val$",i, "[[", j, "]] must be a single value between 0 and 1 for model ", all_mods[obs_mods[[i]][j]],"."))
             agg_par_vals[[i]][j,1] <- log(par_vals[1]) - log(1-par_vals[1])
           }
         }
-        if(agg_obs_model[[i]][j] == 8){
-          if(length(par_vals) != 3) stop(paste0("agg_obs_model$obs_par_val$",i, "[[", j, "]] must be 3 values for model ", all_mods[agg_obs_model[[i]][j]],"."))
+        if(obs_mods[[i]][j] == 8){
+          if(length(par_vals) != 3) stop(paste0("agg_obs_model$obs_par_val$",i, "[[", j, "]] must be 3 values for model ", all_mods[obs_mods[[i]][j]],"."))
           ind <- sapply(lambda_opts, grepl, x=lambda_mods[[i]][j])
           if(ind[1]) agg_par_vals[[i]][j,1] <- par_vals[1]
           if(ind[2]) {
@@ -229,9 +229,9 @@ set_agg_obs_model <- function(input, agg_obs_model)
             agg_par_vals[[i]][j,3] <- log(par_vals[3])
           }
         }
-        if(agg_obs_model[[i]][j] %in% 9:13){
-          if(length(par_vals) != 4) stop(paste0("agg_obs_model$obs_par_val$",i, "[[", j, "]] must be 4 values for model ", all_mods[agg_obs_model[[i]][j]],"."))
-          if(0>par_vals[1]) stop(paste0("agg_obs_model$obs_par_val$",i, "[[", j, "]][1] must be a single value > 0 for model ", all_mods[agg_obs_model[[i]][j]],"."))
+        if(obs_mods[[i]][j] %in% 9:13){
+          if(length(par_vals) != 4) stop(paste0("agg_obs_model$obs_par_val$",i, "[[", j, "]] must be 4 values for model ", all_mods[obs_mods[[i]][j]],"."))
+          if(0>par_vals[1]) stop(paste0("agg_obs_model$obs_par_val$",i, "[[", j, "]][1] must be a single value > 0 for model ", all_mods[obs_mods[[i]][j]],"."))
           agg_par_vals[[i]][j,1] <- log(par_vals[1])
           ind <- sapply(lambda_opts, grepl, x=lambda_mods[[i]][j])
           if(ind[1]) agg_par_vals[[i]][j,2] <- par_vals[2]
@@ -252,16 +252,16 @@ set_agg_obs_model <- function(input, agg_obs_model)
   #fix or estimate parameters
   agg_par_map <- list(fleet = matrix(NA,n[1], 4), index = matrix(NA,n[2], 4))
   for(i in lnms) {
-    agg_par_map[[i]][which(agg_obs_model[[i]] %in% c(2,4:8, 8 + c(2,4:8))),1] <- 1 #estimate the first parameter for these models by default
-    agg_par_map[[i]][which(agg_obs_model[[i]] %in% 9:13),2] <- 1 #estimate the the first parameter for probability of 0 for these models by default
+    agg_par_map[[i]][which(obs_mods[[i]] %in% c(2,4:8, 8 + c(2,4:8))),1] <- 1 #estimate the first parameter for these models by default
+    agg_par_map[[i]][which(obs_mods[[i]] %in% 9:13),2] <- 1 #estimate the the first parameter for probability of 0 for these models by default
   }
   #first, fix any unused lambda parameters to 0 aand then only use obs_par_val if lambda_model says to use them.
-  for(i in lnms) for(j in 1:n[i]) if(agg_obs_model[[i]][j] %in% 8:13){
+  for(i in lnms) for(j in 1:n[i]) if(obs_mods[[i]][j] %in% 8:13){
     #which not specified to be estimated? Only beta_0 by default
     ind <- 1+which(!sapply(lambda_opts, grepl, x=lambda_mods[[i]][j])[2:3]) #TRUE if not used. 1 + integer(0) = integer(0)
     #2nd and 3rd pars for CPG-lambda: model 8
     #3rd and 4th pars for delta-x: models 9:13
-    if(agg_obs_model[[i]][j] %in% 9:13) ind <- ind + 1
+    if(obs_mods[[i]][j] %in% 9:13) ind <- ind + 1
     agg_par_map[[i]][j,ind] <- NA #turn off even if agg_obs_model$obs_par_map incorrectly says estimate
   }
 
@@ -271,18 +271,18 @@ set_agg_obs_model <- function(input, agg_obs_model)
       if(!(is.list(agg_obs_model[["obs_par_map"]][[i]]) & (length(agg_obs_model[["obs_par_map"]][[i]]) != n[i]))) stop(paste0("agg_obs_model$obs_par_map$",i, " must be a list of length = number of ", i, "."))
       for(j in 1:n[i]) {
         par_map <- agg_obs_model[["obs_par_map"]][[i]][[j]]
-        if(agg_obs_model[[i]][j] %in% 1:7){
-          if(length(par_map) != 1) stop(paste0("agg_obs_model$obs_par_map$",i, "[[", j, "]] must be a single value for model ", all_mods[agg_obs_model[[i]][j]],"."))
+        if(obs_mods[[i]][j] %in% 1:7){
+          if(length(par_map) != 1) stop(paste0("agg_obs_model$obs_par_map$",i, "[[", j, "]] must be a single value for model ", all_mods[obs_mods[[i]][j]],"."))
           agg_par_map[[i]][j,1] <- 1
           if(is.na(par_map)) agg_par_map[[i]][j,1] <- NA
         }
-        if(agg_obs_model[[i]][j] == 8){
-          if(length(par_map) != 3) stop(paste0("agg_obs_model$obs_par_map$",i, "[[", j, "]] must be 3 values for model ", all_mods[agg_obs_model[[i]][j]],"."))
+        if(obs_mods[[i]][j] == 8){
+          if(length(par_map) != 3) stop(paste0("agg_obs_model$obs_par_map$",i, "[[", j, "]] must be 3 values for model ", all_mods[obs_mods[[i]][j]],"."))
           agg_par_map[[i]][j,1:3] <- 1
           agg_par_map[[i]][j,which(is.na(par_map))] <- NA
         }
-        if(agg_obs_model[[i]][j] %in% 9:13){
-          if(length(par_map) != 4) stop(paste0("agg_obs_model$obs_par_map$",i, "[[", j, "]] must be 4 values for model ", all_mods[agg_obs_model[[i]][j]],"."))
+        if(obs_mods[[i]][j] %in% 9:13){
+          if(length(par_map) != 4) stop(paste0("agg_obs_model$obs_par_map$",i, "[[", j, "]] must be 4 values for model ", all_mods[obs_mods[[i]][j]],"."))
           agg_par_map[[i]][j,1:4] <- 1
           agg_par_map[[i]][j,which(is.na(par_map))] <- NA
         }
@@ -297,7 +297,7 @@ set_agg_obs_model <- function(input, agg_obs_model)
      
   #specify effort variables that may be needed for P(0) when modeling 0 observations
   effort <- list(fleet = matrix(1,data[["n_years_model"]],n[1]), index = matrix(1,data[["n_years_model"]],n[2]))
-  if(any(unlist(agg_obs_model) %in% 8:13)) if(!is.null(agg_obs_model[["effort"]])) { #if specified model doesn't use lambda, then don't worry about it.
+  if(any(unlist(obs_mods) %in% 8:13)) if(!is.null(agg_obs_model[["effort"]])) { #if specified model doesn't use lambda, then don't worry about it.
     if(!(is.list(agg_obs_model[["effort"]]) & (length(agg_obs_model[["effort"]]) == 2) & all(names(agg_obs_model[["effort"]]) %in% lnms))) stop("agg_obs_model$effort must be a list of length 2 with names 'fleet' and 'index'.")
     for(i in lnms){
       if(!(is.matrix(agg_obs_model[["effort"]][[i]]) & is.numeric(agg_obs_model[["effort"]][[i]]) & all(dim(agg_obs_model[["effort"]][[i]]) == c(data[["n_years_model"]],n[i])))) stop(paste0("agg_obs_model$effort$",i, 
@@ -308,7 +308,7 @@ set_agg_obs_model <- function(input, agg_obs_model)
   data[c("catch_effort","index_effort")] <- effort[lnms]
 
   obs_pos <- list(fleet = matrix(1L,data[["n_years_model"]],n[1]), index = matrix(1L,data[["n_years_model"]],n[2]))
-  if(any(unlist(agg_obs_model) %in% 6:13)) {
+  if(any(unlist(obs_mods) %in% 6:13)) {
     if(!is.null(agg_obs_model[["obs_zero"]])) { #if specified model doesn't allow 0s, then don't worry about it.
       if(!(is.list(agg_obs_model[["obs_zero"]]) & (length(agg_obs_model[["obs_zero"]]) == 2) & all(names(agg_obs_model[["obs_zero"]]) %in% lnms))) stop("agg_obs_model$obs_zero must be a list of length 2 with names 'fleet' and 'index'.")
       for(i in lnms){
@@ -333,7 +333,7 @@ set_agg_obs_model <- function(input, agg_obs_model)
   #default for missing CVs, is just you the mean CV+ for the 0 years
   for(i in lnms) for(j in 1:n[i]) {
     n_ij <- sum(obs_pos[[i]][,j] == 0L)
-    if((n_ij>0) & (agg_obs_model[[i]][j] %in% 6:13)) {
+    if((n_ij>0) & (obs_mods[[i]][j] %in% 6:13)) {
       cv_re[[i]][n_cv_re[i] + 1:n_ij] <- log(mean(obs_cv[[i]][,j][which(obs_pos[[i]][,j]==1)]))
       map_cv_re[[i]] <- c(map_cv_re[[i]], rep(NA, n_ij))
       n_cv_re[i] <- n_cv_re[i] + n_ij

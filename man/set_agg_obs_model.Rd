@@ -83,7 +83,7 @@ wham.dir <- find.package("wham")
 path_to_examples <- system.file("extdata", package="wham")
 asap3 <- read_asap3_dat(file.path(path_to_examples,"ex1_SNEMAYT.dat"))
 input <- prepare_wham_input(asap3)
-input <- set_agg_obs_model(input, age_comp = "gamma-2") #no longer lognormal
+input <- set_agg_obs_model(input, agg_obs_model = list(obs_model = "gamma-2")) #no longer lognormal
 }
 
 }
