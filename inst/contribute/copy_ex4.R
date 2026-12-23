@@ -50,7 +50,7 @@ make_test_res <- FALSE
 if(make_test_res){
 # save results for testing
 	ex4_test_results <- list(pars=NULL, nll=NULL)
-	ex4_test_results$pars <- lapply(mods, function(x) as.numeric(x$opt$par))
+	ex4_test_results$pars <- lapply(mods, function(x) x$opt$par)
 	ex4_test_results$nll <- sapply(mods, function(x) x$opt$objective)
 	saveRDS(ex4_test_results, file=file.path(pkg.dir, "tests","testthat","fixtures", "ex04_test_results.RDS"))
 }
